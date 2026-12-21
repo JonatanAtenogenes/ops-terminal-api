@@ -1,13 +1,8 @@
-export interface CheckIn {
-	id: string;
-	project_id: string;
-	date: string;
-	note: string | null;
-	created_at: string;
-}
+import type { Insert, Row } from './app-database';
 
-export interface NewCheckIn {
-	project_id: string;
-	date: string;
-	note?: string;
-}
+export type CheckIn = Row<'check_ins'>;
+
+export type NewCheckIn = Pick<
+  Insert<'check_ins'>,
+  'project_id' | 'date' | 'note'
+>;

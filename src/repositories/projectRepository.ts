@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/app-database';
 import type { NewProject, Project, ProjectStatus } from '../types/project';
 
 export interface ProjectRepository {
@@ -9,7 +10,9 @@ export interface ProjectRepository {
   softDelete(id: string): Promise<boolean>;
 }
 
-export function createProjectRepository(db: SupabaseClient): ProjectRepository {
+export function createProjectRepository(
+  db: SupabaseClient<Database>,
+): ProjectRepository {
   return {
     async listActive() {
       const { data, error } = await db
