@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/app-database';
 import type { CheckIn, NewCheckIn } from '../types/checkIn';
 
 export interface CheckInRepository {
@@ -7,7 +8,9 @@ export interface CheckInRepository {
   upsert(checkIn: NewCheckIn): Promise<CheckIn>;
 }
 
-export function createCheckInRepository(db: SupabaseClient): CheckInRepository {
+export function createCheckInRepository(
+  db: SupabaseClient<Database>,
+): CheckInRepository {
   return {
     async listByProject(projectId) {
       const { data, error } = await db

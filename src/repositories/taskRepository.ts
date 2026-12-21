@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/app-database';
 import type { NewTask, Task } from '../types/task';
 
 export interface TaskRepository {
@@ -10,7 +11,9 @@ export interface TaskRepository {
   softDelete(id: string): Promise<boolean>;
 }
 
-export function createTaskRepository(db: SupabaseClient): TaskRepository {
+export function createTaskRepository(
+  db: SupabaseClient<Database>,
+): TaskRepository {
   return {
     async listByProject(projectId) {
       const { data, error } = await db

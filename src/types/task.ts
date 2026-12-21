@@ -1,21 +1,11 @@
-export type TaskStatus = 'todo' | 'in_progress' | 'done';
-export type TaskPriority = 'low' | 'medium' | 'high';
+import type { Insert, Row } from './app-database';
 
-export interface Task {
-	id: string;
-	project_id: string;
-	title: string;
-	status: TaskStatus;
-	priority: TaskPriority;
-	due_date: string | null;
-	completed_at: string | null;
-	deleted_at: string | null;
-	created_at: string;
-}
+export type { TaskPriority, TaskStatus } from './app-database';
 
-export interface NewTask {
-	project_id: string;
-	title: string;
-	priority?: TaskPriority;
-	due_date?: string;
-}
+export type Task = Row<'tasks'>;
+
+// Only the fields a client may provide when creating a task
+export type NewTask = Pick<
+  Insert<'tasks'>,
+  'project_id' | 'title' | 'priority' | 'due_date'
+>;

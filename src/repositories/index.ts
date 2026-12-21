@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/app-database';
 import {
   createCheckInRepository,
   type CheckInRepository,
@@ -15,7 +16,7 @@ export interface Repositories {
   checkIns: CheckInRepository;
 }
 
-export function createRepositories(db: SupabaseClient): Repositories {
+export function createRepositories(db: SupabaseClient<Database>): Repositories {
   return {
     projects: createProjectRepository(db),
     tasks: createTaskRepository(db),

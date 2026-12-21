@@ -1,18 +1,11 @@
-export type ProjectStatus = 'active' | 'paused' | 'archived';
+import type { Insert, Row } from './app-database';
 
-export interface Project {
-	id: string;
-	name: string;
-	description: string | null;
-	status: ProjectStatus;
-	start_date: string;
-	due_date: string | null;
-	deleted_at: string | null;
-	created_at: string;
-}
+export type { ProjectStatus } from './app-database';
 
-export interface NewProject {
-	name: string;
-	description?: string;
-	due_date?: string;
-}
+export type Project = Row<'projects'>;
+
+// Only the fields a client may provide when creating a project
+export type NewProject = Pick<
+  Insert<'projects'>,
+  'name' | 'description' | 'due_date'
+>;
