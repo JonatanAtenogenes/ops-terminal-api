@@ -26,6 +26,39 @@ REST API that holds the core logic of [Ops Terminal](https://github.com/JonatanA
 - **Calendar days follow the client's time zone.** Check-in dates and due dates are plain `date` values. Each request sends its IANA time zone (`X-Timezone: America/Mexico_City`) so "today" and streaks match the user's day.
 - **Soft delete.** Projects and tasks are hidden through `deleted_at`.
 
+## API conventions
+
+- **Field names are snake_case** everywhere, including computed metrics (`current_streak`), matching the database and the generated types.
+- **Successful responses return the resource directly**, without an envelope.
+- **Dates** are calendar days as `YYYY-MM-DD`; **instants** are ISO 8601 in UTC.
+
+| Operation                  | Status | Body                           |
+| -------------------------- | ------ | ------------------------------ |
+| Read                       | `200`  | The resource or list           |
+| Create                     | `201`  | The created resource           |
+| Update                     | `200`  | The updated resource           |
+| Delete                     | `204`  | Empty                          |
+| `POST /tasks/:id/complete` | `200`  | `{ "task": …, "check_in": … }` |
+
+### Errors
+
+Every error has the same shape. Clients branch on `code`; `message` is for people.
+
+```json
+{ "error": { "code": "PROJECT_NOT_FOUND", "message": "Project not found." } }
+```
+
+| Status | Code                                  | When                                               |
+| ------ | ------------------------------------- | -------------------------------------------------- |
+| `400`  | `VALIDATION_ERROR`                    | The body, params or query fail validation          |
+| `404`  | `ROUTE_NOT_FOUND`                     | The route does not exist                           |
+| `404`  | `PROJECT_NOT_FOUND`, `TASK_NOT_FOUND` | The id does not exist or was deleted               |
+| `409`  | `PROJECT_NAME_TAKEN`                  | Another active project has the same name           |
+| `409`  | `TASK_ALREADY_DONE`                   | Completing a task that is already done             |
+| `500`  | `INTERNAL_ERROR`                      | Unexpected failure; details stay in the server log |
+
+Planned for Phase 2: `400 INVALID_TIMEZONE` for a bad `X-Timezone` header and `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
+
 ## API
 
 | Method | Path                      | Description                              | Status    |
