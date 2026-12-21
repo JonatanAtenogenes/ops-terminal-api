@@ -12,7 +12,9 @@
     "build": "tsup src/index.ts --format esm --clean",
     "start": "node dist/index.js",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:dump": "supabase db dump --remote --schema public -f supabase/schema.sql",
+    "db:types": "supabase gen types typescript --remote --schema public > src/types/database.ts"
   },
   "keywords": [],
   "author": "",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "supabase": "^3.7.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
