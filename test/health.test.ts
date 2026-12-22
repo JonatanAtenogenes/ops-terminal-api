@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { app } from '../src/app';
+import { createApp } from '../src/app';
+import { fakeRepositories } from './fakes';
 
 describe('GET /health', () => {
-  it('return ok status', async () => {
-    const res = await app.request('/health');
+  it('returns ok status', async () => {
+    const res = await createApp(fakeRepositories()).request('/health');
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok' });
