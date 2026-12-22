@@ -18,7 +18,7 @@ Each item is one branch merged into `develop` through a pull request. When a pha
 - [x] `feature/schema-types`: schema in `supabase/schema.sql` and generated types
 - [x] `chore/api-contract`: error format, HTTP codes and naming style
 - [x] `feature/logic`: logic and tests ported from the web client as they are
-- [ ] `feature/projects-endpoints`
+- [x] `feature/projects-endpoints`
 - [ ] `feature/tasks-endpoints`
 - [ ] `feature/report-endpoints`
 

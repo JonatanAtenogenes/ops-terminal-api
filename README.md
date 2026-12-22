@@ -59,15 +59,13 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 
 Planned for Phase 2: `400 INVALID_TIMEZONE` for a bad `X-Timezone` header and `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
 
-## API
-
 | Method | Path                      | Description                              | Status    |
 | ------ | ------------------------- | ---------------------------------------- | --------- |
 | GET    | `/health`                 | Service health check                     | Available |
-| GET    | `/projects`               | List active projects                     | Planned   |
-| POST   | `/projects`               | Create a project                         | Planned   |
-| PATCH  | `/projects/:id/status`    | Change project status                    | Planned   |
-| DELETE | `/projects/:id`           | Soft delete a project                    | Planned   |
+| GET    | `/projects`               | List active projects                     | Available |
+| POST   | `/projects`               | Create a project                         | Available |
+| PATCH  | `/projects/:id/status`    | Change project status                    | Available |
+| DELETE | `/projects/:id`           | Soft delete a project                    | Available |
 | GET    | `/projects/:id/tasks`     | List tasks of a project                  | Planned   |
 | POST   | `/projects/:id/tasks`     | Create a task                            | Planned   |
 | POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in | Planned   |
@@ -96,13 +94,15 @@ pnpm dev
 
 ### Scripts
 
-| Script           | Description                 |
-| ---------------- | --------------------------- |
-| `pnpm dev`       | Run with hot reload         |
-| `pnpm build`     | Bundle to `dist/`           |
-| `pnpm start`     | Run the built server        |
-| `pnpm typecheck` | Type check without emitting |
-| `pnpm test`      | Run the test suite          |
+| Script           | Description                                       |
+| ---------------- | ------------------------------------------------- |
+| `pnpm dev`       | Run with hot reload                               |
+| `pnpm build`     | Bundle to `dist/`                                 |
+| `pnpm start`     | Run the built server                              |
+| `pnpm typecheck` | Type check without emitting                       |
+| `pnpm test`      | Run the test suite                                |
+| `pnpm db:dump`   | Dump the public schema to `supabase/schema.sql`   |
+| `pnpm db:types`  | Generate `src/types/database.ts` from the project |
 
 ## Workflow
 
@@ -110,3 +110,7 @@ pnpm dev
 - `develop` merges into `main` for releases.
 - CI runs type checking, tests and build on every push and pull request to `develop` and `main`.
 - A push to `main` that passes CI triggers a deploy to Render.
+
+## Development guide
+
+Roadmap, branch workflow, Supabase CLI setup and type rules: see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
