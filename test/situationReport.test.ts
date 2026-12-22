@@ -49,9 +49,9 @@ describe('buildSituationReport', () => {
   it('returns empty summaries when there are no active projects', async () => {
     const result = await buildSituationReport(fakeRepositories());
 
-    expect(result.projectSummaries).toEqual([]);
-    expect(result.tasksToday).toEqual([]);
-    expect(result.tasksOverdue).toEqual([]);
+    expect(result.project_summaries).toEqual([]);
+    expect(result.tasks_today).toEqual([]);
+    expect(result.tasks_overdue).toEqual([]);
   });
 
   it('calculates progress percentage and current streak per project', async () => {
@@ -69,9 +69,9 @@ describe('buildSituationReport', () => {
 
     const result = await buildSituationReport(repos, new Date('2026-07-18'));
 
-    expect(result.projectSummaries).toHaveLength(1);
-    expect(result.projectSummaries[0].percentage).toBe(50);
-    expect(result.projectSummaries[0].currentStreak).toBe(2);
+    expect(result.project_summaries).toHaveLength(1);
+    expect(result.project_summaries[0].percentage).toBe(50);
+    expect(result.project_summaries[0].current_streak).toBe(2);
   });
 
   it('classifies a task due today separately from overdue tasks', async () => {
@@ -95,12 +95,12 @@ describe('buildSituationReport', () => {
 
     const result = await buildSituationReport(repos, new Date('2026-07-18'));
 
-    expect(result.tasksToday).toHaveLength(1);
-    expect(result.tasksToday[0].taskTitle).toBe('Due today');
+    expect(result.tasks_today).toHaveLength(1);
+    expect(result.tasks_today[0].task_title).toBe('Due today');
 
-    expect(result.tasksOverdue).toHaveLength(1);
-    expect(result.tasksOverdue[0].taskTitle).toBe('Overdue task');
-    expect(result.tasksOverdue[0].daysLate).toBe(3);
+    expect(result.tasks_overdue).toHaveLength(1);
+    expect(result.tasks_overdue[0].task_title).toBe('Overdue task');
+    expect(result.tasks_overdue[0].days_late).toBe(3);
   });
 
   it('excludes done tasks and tasks without a due_date from today/overdue lists', async () => {
@@ -124,8 +124,8 @@ describe('buildSituationReport', () => {
 
     const result = await buildSituationReport(repos, new Date('2026-07-18'));
 
-    expect(result.tasksToday).toEqual([]);
-    expect(result.tasksOverdue).toEqual([]);
+    expect(result.tasks_today).toEqual([]);
+    expect(result.tasks_overdue).toEqual([]);
   });
 
   it('aggregates data across multiple active projects independently', async () => {
@@ -147,12 +147,12 @@ describe('buildSituationReport', () => {
 
     const result = await buildSituationReport(repos, new Date('2026-07-18'));
 
-    expect(result.projectSummaries).toHaveLength(2);
+    expect(result.project_summaries).toHaveLength(2);
     expect(
-      result.projectSummaries.find((s) => s.project.name === 'Project A')
+      result.project_summaries.find((s) => s.project.name === 'Project A')
         ?.percentage,
     ).toBe(100);
-    expect(result.tasksOverdue).toHaveLength(1);
-    expect(result.tasksOverdue[0].projectName).toBe('Project B');
+    expect(result.tasks_overdue).toHaveLength(1);
+    expect(result.tasks_overdue[0].project_name).toBe('Project B');
   });
 });

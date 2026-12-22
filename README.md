@@ -71,8 +71,8 @@ Planned for Phase 2: `400 INVALID_TIMEZONE` for a bad `X-Timezone` header and `4
 | POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in | Available |
 | DELETE | `/tasks/:id`              | Soft delete a task                       | Available |
 | POST   | `/projects/:id/check-ins` | Log a check-in                           | Available |
-| GET    | `/projects/:id/status`    | Progress, trend and streaks              | Planned   |
-| GET    | `/report`                 | Situation report across projects         | Planned   |
+| GET    | `/projects/:id/status`    | Progress, trend and streaks              | Available |
+| GET    | `/report`                 | Situation report across projects         | Available |
 
 ## Getting started
 
