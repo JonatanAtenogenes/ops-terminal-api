@@ -4,6 +4,7 @@ import { logger } from 'hono/logger';
 import type { Repositories } from './repositories';
 import { ApiError, errorBody } from './lib/errors';
 import { projectRoutes } from './routes/projects';
+import { taskRoutes } from './routes/tasks';
 
 export function createApp(repos: Repositories) {
   const app = new Hono();
@@ -15,6 +16,7 @@ export function createApp(repos: Repositories) {
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
   app.route('/projects', projectRoutes(repos));
+  app.route('/', taskRoutes(repos));
 
   app.notFound((c) =>
     c.json(
