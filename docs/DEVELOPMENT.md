@@ -20,7 +20,7 @@ Each item is one branch merged into `develop` through a pull request. When a pha
 - [x] `feature/logic`: logic and tests ported from the web client as they are
 - [x] `feature/projects-endpoints`
 - [x] `feature/tasks-endpoints`
-- [ ] `feature/report-endpoints`
+- [x] `feature/report-endpoints`
 
 Done when the API does everything the web client does and CI passes. Not deployed yet.
 
@@ -138,6 +138,7 @@ SUPABASE_DB_PASSWORD='value)with$symbols'
 - **Fixes to generated types go in `src/types/app-database.ts`.** The generator types `CHECK` columns as `string`; that file narrows them with `MergeDeep`.
 - **The Supabase client is always typed:** `createClient<Database>` and `SupabaseClient<Database>`, with `Database` imported from `app-database`. Without it, queries return `any` and the compiler stops checking table names, columns and values.
 - **`New*` types only include what a client may send.** `id`, `created_at` and `deleted_at` stay under the database's control.
+- **Data that leaves the API is snake_case**, including results built in `src/logic/`. Variables, functions and parameters stay camelCase.
 
 ## Time rules
 

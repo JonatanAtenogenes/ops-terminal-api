@@ -7,20 +7,20 @@ import type { Task } from '../types/task';
 export interface ProjectSummary {
   project: Project;
   percentage: number;
-  currentStreak: number;
+  current_streak: number;
 }
 
 export interface DueTaskSummary {
-  projectName: string;
-  taskTitle: string;
+  project_name: string;
+  task_title: string;
   priority: Task['priority'];
-  daysLate?: number; // present only for overdue tasks
+  days_late?: number; // present only for overdue tasks
 }
 
 export interface SituationReportData {
-  projectSummaries: ProjectSummary[];
-  tasksToday: DueTaskSummary[];
-  tasksOverdue: DueTaskSummary[];
+  project_summaries: ProjectSummary[];
+  tasks_today: DueTaskSummary[];
+  tasks_overdue: DueTaskSummary[];
 }
 
 export async function buildSituationReport(
@@ -44,15 +44,15 @@ export async function buildSituationReport(
       today,
     );
 
-    projectSummaries.push({ project, percentage, currentStreak: current });
+    projectSummaries.push({ project, percentage, current_streak: current });
 
     for (const task of tasks) {
       if (task.status === 'done' || !task.due_date) continue;
 
       if (task.due_date === todayStr) {
         tasksToday.push({
-          projectName: project.name,
-          taskTitle: task.title,
+          project_name: project.name,
+          task_title: task.title,
           priority: task.priority,
         });
       } else if (task.due_date < todayStr) {
@@ -61,13 +61,17 @@ export async function buildSituationReport(
             (1000 * 60 * 60 * 24),
         );
         tasksOverdue.push({
-          projectName: project.name,
-          taskTitle: task.title,
+          project_name: project.name,
+          task_title: task.title,
           priority: task.priority,
-          daysLate,
+          days_late: daysLate,
         });
       }
     }
   }
-  return { projectSummaries, tasksToday, tasksOverdue };
+  return {
+    project_summaries: projectSummaries,
+    tasks_today: tasksToday,
+    tasks_overdue: tasksOverdue,
+  };
 }

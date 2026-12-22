@@ -20,20 +20,20 @@ function makeTask(overrides: Partial<Task>): Task {
 describe('calculateTrend', () => {
 	it('returns null across the board when there are no evaluable tasks', () => {
 		const result = calculateTrend([]);
-		expect(result).toEqual({ onTimePercentage: null, averageDelayDays: null, evaluatedCount: 0 });
+		expect(result).toEqual({ on_time_percentage: null, average_delay_days: null, evaluated_count: 0 });
 	});
 
 	it('excludes tasks without a due_date', () => {
 		const tasks = [makeTask({ due_date: null, completed_at: '2026-07-10T00:00:00.000Z' })];
 		const result = calculateTrend(tasks);
-		expect(result.evaluatedCount).toBe(0);
-		expect(result.onTimePercentage).toBeNull();
+		expect(result.evaluated_count).toBe(0);
+		expect(result.on_time_percentage).toBeNull();
 	});
 
 	it('excludes tasks that are not completed even if they have a due_date', () => {
 		const tasks = [makeTask({ status: 'todo', due_date: '2026-07-10', completed_at: null })];
 		const result = calculateTrend(tasks);
-		expect(result.evaluatedCount).toBe(0);
+		expect(result.evaluated_count).toBe(0);
 	});
 
 	it('is 100% on time when every task is completed on or before the due date', () => {
@@ -42,8 +42,8 @@ describe('calculateTrend', () => {
 			makeTask({ due_date: '2026-07-12', completed_at: '2026-07-12T00:00:00.000Z' })
 		];
 		const result = calculateTrend(tasks);
-		expect(result.onTimePercentage).toBe(100);
-		expect(result.averageDelayDays).toBeNull();
+		expect(result.on_time_percentage).toBe(100);
+		expect(result.average_delay_days).toBeNull();
 	});
 
 	it('calculates on-time percentage and average delay with a mixed set', () => {
@@ -53,9 +53,9 @@ describe('calculateTrend', () => {
 			makeTask({ due_date: '2026-07-10', completed_at: '2026-07-14T00:00:00.000Z' }) // 4 days late
 		];
 		const result = calculateTrend(tasks);
-		expect(result.evaluatedCount).toBe(3);
-		expect(result.onTimePercentage).toBe(33); // 1 out of 3
-		expect(result.averageDelayDays).toBe(3); // average of 2 and 4
+		expect(result.evaluated_count).toBe(3);
+		expect(result.on_time_percentage).toBe(33); // 1 out of 3
+		expect(result.average_delay_days).toBe(3); // average of 2 and 4
 	});
 
 	it('is 0% on time when every task arrives late', () => {
@@ -64,7 +64,7 @@ describe('calculateTrend', () => {
 			makeTask({ due_date: '2026-07-10', completed_at: '2026-07-13T00:00:00.000Z' })
 		];
 		const result = calculateTrend(tasks);
-		expect(result.onTimePercentage).toBe(0);
-		expect(result.averageDelayDays).toBe(2); // (1+3)/2
+		expect(result.on_time_percentage).toBe(0);
+		expect(result.average_delay_days).toBe(2); // (1+3)/2
 	});
 });

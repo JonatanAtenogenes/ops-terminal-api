@@ -9,10 +9,10 @@ export interface ProjectStatusData {
   completed: number;
   pending: number;
   percentage: number;
-  onTimePercentage: number | null;
-  averageDelayDays: number | null;
-  currentStreak: number;
-  longestStreak: number;
+  on_time_percentage: number | null;
+  average_delay_days: number | null;
+  current_streak: number;
+  longest_streak: number;
 }
 
 export async function buildProjectStatus(
@@ -24,7 +24,7 @@ export async function buildProjectStatus(
   const checkIns = await repos.checkIns.listByProject(project.id);
 
   const { completed, pending, percentage } = calculateProgress(tasks);
-  const { onTimePercentage, averageDelayDays } = calculateTrend(tasks);
+  const { on_time_percentage, average_delay_days } = calculateTrend(tasks);
   const { current, longest } = calculateStreaks(
     checkIns.map((c) => c.date),
     today,
@@ -35,9 +35,9 @@ export async function buildProjectStatus(
     completed,
     pending,
     percentage,
-    onTimePercentage,
-    averageDelayDays,
-    currentStreak: current,
-    longestStreak: longest,
+    on_time_percentage,
+    average_delay_days,
+    current_streak: current,
+    longest_streak: longest,
   };
 }
