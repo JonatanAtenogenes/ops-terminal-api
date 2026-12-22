@@ -10,10 +10,6 @@ interface FakeData {
   checkIns?: CheckIn[];
 }
 
-function notUsed(name: string): never {
-  throw new Error(`${name} is not implemented in the fake repositories`);
-}
-
 // In-memory repositories for tests. They copy the given arrays, so each test starts clean
 export function fakeRepositories(data: FakeData = {}): Repositories {
   const projects = [...(data.projects ?? [])];
@@ -22,6 +18,8 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
 
   const activeProject = (id: string) =>
     projects.find((p) => p.id === id && p.deleted_at === null);
+  const activeTask = (id: string) =>
+    tasks.find((t) => t.id === id && t.deleted_at === null);
 
   return {
     projects: {
@@ -72,20 +70,77 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
     },
     tasks: {
       listByProject: async (projectId) =>
-        tasks.filter((t) => t.project_id === projectId),
+        tasks.filter(
+          (t) => t.project_id === projectId && t.deleted_at === null,
+        ),
+
       listByProjects: async (ids) =>
-        tasks.filter((t) => ids.includes(t.project_id)),
-      findById: async (id) => tasks.find((t) => t.id === id) ?? null,
-      create: async () => notUsed('tasks.create'),
-      complete: async () => notUsed('tasks.complete'),
-      softDelete: async () => notUsed('tasks.softDelete'),
+        tasks.filter(
+          (t) => ids.includes(t.project_id) && t.deleted_at === null,
+        ),
+
+      findById: async (id) => activeTask(id) ?? null,
+
+      async create(input) {
+        const task: Task = {
+          id: randomUUID(),
+          project_id: input.project_id,
+          title: input.title,
+          status: 'todo',
+          priority: input.priority ?? 'medium',
+          due_date: input.due_date ?? null,
+          completed_at: null,
+          deleted_at: null,
+          created_at: new Date().toISOString(),
+        };
+        tasks.push(task);
+        return task;
+      },
+
+      async complete(id) {
+        const task = activeTask(id);
+        if (!task || task.status === 'done') return null;
+
+        task.status = 'done';
+        task.completed_at = new Date().toISOString();
+        return task;
+      },
+
+      async softDelete(id) {
+        const task = activeTask(id);
+        if (!task) return false;
+
+        task.deleted_at = new Date().toISOString();
+        return true;
+      },
     },
     checkIns: {
       listByProject: async (projectId) =>
         checkIns.filter((c) => c.project_id === projectId),
+
       listByProjects: async (ids) =>
         checkIns.filter((c) => ids.includes(c.project_id)),
-      upsert: async () => notUsed('checkIns.upsert'),
+
+      // Same rule as the (project_id, date) unique constraint: a second check-in that day updates the first
+      async upsert(input) {
+        const existing = checkIns.find(
+          (c) => c.project_id === input.project_id && c.date === input.date,
+        );
+        if (existing) {
+          if (input.note !== undefined) existing.note = input.note;
+          return existing;
+        }
+
+        const checkIn: CheckIn = {
+          id: randomUUID(),
+          project_id: input.project_id,
+          date: input.date,
+          note: input.note ?? null,
+          created_at: new Date().toISOString(),
+        };
+        checkIns.push(checkIn);
+        return checkIn;
+      },
     },
   };
 }

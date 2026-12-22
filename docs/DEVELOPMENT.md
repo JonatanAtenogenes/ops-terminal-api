@@ -19,7 +19,7 @@ Each item is one branch merged into `develop` through a pull request. When a pha
 - [x] `chore/api-contract`: error format, HTTP codes and naming style
 - [x] `feature/logic`: logic and tests ported from the web client as they are
 - [x] `feature/projects-endpoints`
-- [ ] `feature/tasks-endpoints`
+- [x] `feature/tasks-endpoints`
 - [ ] `feature/report-endpoints`
 
 Done when the API does everything the web client does and CI passes. Not deployed yet.
