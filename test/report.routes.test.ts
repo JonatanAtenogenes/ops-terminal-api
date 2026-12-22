@@ -144,6 +144,35 @@ describe('GET /report', () => {
   });
 });
 
+describe('GET /report with paused and archived projects', () => {
+  it('leaves paused and archived projects out of the report', async () => {
+    const app = createApp(
+      fakeRepositories({
+        projects: [
+          makeProject(),
+          makeProject({
+            id: '66666666-6666-4666-8666-666666666666',
+            name: 'Paused',
+            status: 'paused',
+          }),
+          makeProject({
+            id: '77777777-7777-4777-8777-777777777777',
+            name: 'Archived',
+            status: 'archived',
+          }),
+        ],
+      }),
+    );
+
+    const res = await app.request('/report', { headers: TZ });
+    const body = await res.json();
+
+    expect(
+      body.project_summaries.map((s: { project: Project }) => s.project.name),
+    ).toEqual(['Ops Terminal']);
+  });
+});
+
 describe('X-Timezone on report routes', () => {
   it('answers 400 INVALID_TIMEZONE when the header is missing', async () => {
     const app = createApp(fakeRepositories());

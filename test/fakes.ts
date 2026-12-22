@@ -23,7 +23,15 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
 
   return {
     projects: {
-      listActive: async () => projects.filter((p) => p.deleted_at === null),
+      list: async (status) =>
+        projects.filter(
+          (p) =>
+            p.deleted_at === null &&
+            (status === undefined || p.status === status),
+        ),
+
+      listActive: async () =>
+        projects.filter((p) => p.deleted_at === null && p.status === 'active'),
 
       findById: async (id) => activeProject(id) ?? null,
 
