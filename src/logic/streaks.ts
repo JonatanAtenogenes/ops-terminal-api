@@ -1,59 +1,42 @@
+import { daysBetween } from '../lib/dates';
+
 export interface StreakResult {
-	current: number;
-	longest: number;
+  current: number;
+  longest: number;
 }
 
-function toDateOnly(dateStr: string): Date {
-	const d = new Date(dateStr);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
+// checkInDates and today are calendar days (YYYY-MM-DD) in the user's time zone
+export function calculateStreaks(
+  checkInDates: string[],
+  today: string,
+): StreakResult {
+  if (checkInDates.length === 0) {
+    return { current: 0, longest: 0 };
+  }
 
-function daysBetween(a: Date, b: Date): number {
-	const msPerDay = 1000 * 60 * 60 * 24;
-	return Math.round((b.getTime() - a.getTime()) / msPerDay);
-}
+  // ISO dates sort chronologically as plain strings
+  const dates = Array.from(new Set(checkInDates)).sort();
 
-export function calculateStreaks(checkInDates: string[], today: Date = new Date()): StreakResult {
-	if (checkInDates.length === 0) {
-		return { current: 0, longest: 0 };
-	}
+  let longest = 1;
+  let running = 1;
 
-	const uniqueDates = Array.from(new Set(checkInDates))
-		.map(toDateOnly)
-		.sort((a, b) => a.getTime() - b.getTime());
+  for (let i = 1; i < dates.length; i++) {
+    if (daysBetween(dates[i - 1], dates[i]) === 1) {
+      running++;
+    } else {
+      longest = Math.max(longest, running);
+      running = 1;
+    }
+  }
 
-	let longest = 1;
-	let running = 1;
+  longest = Math.max(longest, running);
 
-	for (let i = 1; i < uniqueDates.length; i++) {
-		const diff = daysBetween(uniqueDates[i - 1], uniqueDates[i]);
-		if (diff === 1) {
-			running++;
-		} else {
-			longest = Math.max(longest, running);
-			running = 1;
-		}
-	}
+  // Yesterday still counts: the day is not over yet
+  const gapToToday = daysBetween(dates[dates.length - 1], today);
+  if (gapToToday > 1) {
+    return { current: 0, longest };
+  }
 
-	longest = Math.max(longest, running);
-
-	const todayOnly = toDateOnly(today.toISOString());
-	const lastDate = uniqueDates[uniqueDates.length - 1];
-	const gapToToday = daysBetween(lastDate, todayOnly);
-
-	if (gapToToday > 1) {
-		return { current: 0, longest };
-	}
-
-	let current = 1;
-	for (let i = uniqueDates.length - 1; i > 0; i--) {
-		const diff = daysBetween(uniqueDates[i - 1], uniqueDates[i]);
-		if (diff === 1) {
-			current++;
-		} else {
-			break;
-		}
-	}
-
-	return { current, longest };
+  // After the loop, running holds the length of the last consecutive run
+  return { current: running, longest };
 }

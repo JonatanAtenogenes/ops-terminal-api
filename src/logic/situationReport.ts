@@ -3,6 +3,7 @@ import { calculateProgress } from './progress';
 import type { Repositories } from '../repositories';
 import type { Project } from '../types/project';
 import type { Task } from '../types/task';
+import { daysBetween } from '../lib/dates';
 
 export interface ProjectSummary {
   project: Project;
@@ -25,10 +26,9 @@ export interface SituationReportData {
 
 export async function buildSituationReport(
   repos: Repositories,
-  today: Date = new Date(),
+  today: string,
 ): Promise<SituationReportData> {
   const projects = await repos.projects.listActive();
-  const todayStr = today.toISOString().split('T')[0];
 
   const projectSummaries: ProjectSummary[] = [];
   const tasksToday: DueTaskSummary[] = [];
@@ -49,17 +49,14 @@ export async function buildSituationReport(
     for (const task of tasks) {
       if (task.status === 'done' || !task.due_date) continue;
 
-      if (task.due_date === todayStr) {
+      if (task.due_date === today) {
         tasksToday.push({
           project_name: project.name,
           task_title: task.title,
           priority: task.priority,
         });
-      } else if (task.due_date < todayStr) {
-        const daysLate = Math.round(
-          (new Date(todayStr).getTime() - new Date(task.due_date).getTime()) /
-            (1000 * 60 * 60 * 24),
-        );
+      } else if (task.due_date < today) {
+        const daysLate = daysBetween(task.due_date, today);
         tasksOverdue.push({
           project_name: project.name,
           task_title: task.title,

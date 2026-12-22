@@ -13,7 +13,7 @@ Each item is one branch merged into `develop` through a pull request. When a pha
 - [x] README and CI/CD with GitHub Actions
 - [x] Repositories behind interfaces
 
-### Phase 1: Parity with the web client → `v0.1.0`
+### Phase 1: Parity with the web client → `v0.1.0` (done)
 
 - [x] `feature/schema-types`: schema in `supabase/schema.sql` and generated types
 - [x] `chore/api-contract`: error format, HTTP codes and naming style
@@ -26,7 +26,7 @@ Done when the API does everything the web client does and CI passes. Not deploye
 
 ### Phase 2: Cleanup and deploy → `v1.0.0`
 
-- [ ] `fix/timezone-dates`: `X-Timezone`, calendar days in streaks, trend and report
+- [x] `fix/timezone-dates`: `X-Timezone`, calendar days in streaks, trend and report
 - [ ] `fix/active-status-filter`: `listActive()` filters by `status`
 - [ ] `feature/auth`: `X-API-Key`
 - [ ] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
