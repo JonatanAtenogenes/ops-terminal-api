@@ -29,26 +29,53 @@ function jsonRequest(method: string, body: unknown): RequestInit {
 }
 
 describe('GET /projects', () => {
-  it('lists projects that are not deleted', async () => {
-    const app = createApp(
-      fakeRepositories({
-        projects: [
-          makeProject(),
-          makeProject({
-            id: MISSING_ID,
-            name: 'Old',
-            deleted_at: '2026-07-02T00:00:00.000Z',
-          }),
-        ],
-      }),
-    );
+  const PAUSED_ID = '44444444-4444-4444-8444-444444444444';
+
+  function repositoriesWithMixedProjects() {
+    return fakeRepositories({
+      projects: [
+        makeProject(),
+        makeProject({ id: PAUSED_ID, name: 'Paused one', status: 'paused' }),
+        makeProject({
+          id: MISSING_ID,
+          name: 'Old',
+          deleted_at: '2026-07-02T00:00:00.000Z',
+        }),
+      ],
+    });
+  }
+
+  it('lists every project that is not deleted, whatever its status', async () => {
+    const app = createApp(repositoriesWithMixedProjects());
 
     const res = await app.request('/projects');
     const body = await res.json();
 
     expect(res.status).toBe(200);
+    expect(body.map((p: Project) => p.name)).toEqual([
+      'Ops Terminal',
+      'Paused one',
+    ]);
+  });
+
+  it('filters by status when ?status is given', async () => {
+    const app = createApp(repositoriesWithMixedProjects());
+
+    const res = await app.request('/projects?status=paused');
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
     expect(body).toHaveLength(1);
-    expect(body[0].name).toBe('Ops Terminal');
+    expect(body[0].id).toBe(PAUSED_ID);
+  });
+
+  it('rejects a status filter outside the allowed values', async () => {
+    const app = createApp(repositoriesWithMixedProjects());
+
+    const res = await app.request('/projects?status=done');
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
   });
 });
 
@@ -181,7 +208,7 @@ describe('DELETE /projects/:id', () => {
 
     expect(res.status).toBe(204);
     expect(await res.text()).toBe('');
-    expect(await repos.projects.listActive()).toEqual([]);
+    expect(await repos.projects.list()).toEqual([]);
   });
 
   it('answers 404 when deleting twice', async () => {

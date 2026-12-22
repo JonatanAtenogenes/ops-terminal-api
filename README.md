@@ -61,20 +61,20 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 
 Planned for Phase 2: `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
 
-| Method | Path                      | Description                              | Status    |
-| ------ | ------------------------- | ---------------------------------------- | --------- |
-| GET    | `/health`                 | Service health check                     | Available |
-| GET    | `/projects`               | List active projects                     | Available |
-| POST   | `/projects`               | Create a project                         | Available |
-| PATCH  | `/projects/:id/status`    | Change project status                    | Available |
-| DELETE | `/projects/:id`           | Soft delete a project                    | Available |
-| GET    | `/projects/:id/tasks`     | List tasks of a project                  | Available |
-| POST   | `/projects/:id/tasks`     | Create a task                            | Available |
-| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in | Available |
-| DELETE | `/tasks/:id`              | Soft delete a task                       | Available |
-| POST   | `/projects/:id/check-ins` | Log a check-in                           | Available |
-| GET    | `/projects/:id/status`    | Progress, trend and streaks              | Available |
-| GET    | `/report`                 | Situation report across projects         | Available |
+| Method | Path                      | Description                                 | Status    |
+| ------ | ------------------------- | ------------------------------------------- | --------- |
+| GET    | `/health`                 | Service health check                        | Available |
+| GET    | `/projects`               | List projects; `?status=` filters by status | Available |
+| POST   | `/projects`               | Create a project                            | Available |
+| PATCH  | `/projects/:id/status`    | Change project status                       | Available |
+| DELETE | `/projects/:id`           | Soft delete a project                       | Available |
+| GET    | `/projects/:id/tasks`     | List tasks of a project                     | Available |
+| POST   | `/projects/:id/tasks`     | Create a task                               | Available |
+| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in    | Available |
+| DELETE | `/tasks/:id`              | Soft delete a task                          | Available |
+| POST   | `/projects/:id/check-ins` | Log a check-in                              | Available |
+| GET    | `/projects/:id/status`    | Progress, trend and streaks                 | Available |
+| GET    | `/report`                 | Situation report across projects            | Available |
 
 ## Getting started
 

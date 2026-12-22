@@ -13,6 +13,10 @@ const createProjectBody = z.object({
   due_date: z.iso.date().optional(),
 });
 
+const listProjectsQuery = z.object({
+  status: z.enum(PROJECT_STATUSES).optional(),
+});
+
 const setStatusBody = z.object({
   status: z.enum(PROJECT_STATUSES),
 });
@@ -24,10 +28,16 @@ function projectNotFound(): ApiError {
 export function projectRoutes(repos: Repositories) {
   const routes = new Hono();
 
-  routes.get('/', async (c) => {
-    const projects = await repos.projects.listActive();
-    return c.json(projects);
-  });
+  routes.get(
+    '/',
+    zValidator('query', listProjectsQuery, onInvalid),
+    async (c) => {
+      const { status } = c.req.valid('query');
+
+      const projects = await repos.projects.list(status);
+      return c.json(projects);
+    },
+  );
 
   routes.post(
     '/',

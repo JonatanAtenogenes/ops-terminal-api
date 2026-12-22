@@ -3,6 +3,7 @@ import type { Database } from '../types/app-database';
 import type { NewProject, Project, ProjectStatus } from '../types/project';
 
 export interface ProjectRepository {
+  list(status?: ProjectStatus): Promise<Project[]>;
   listActive(): Promise<Project[]>;
   findById(id: string): Promise<Project | null>;
   create(project: NewProject): Promise<Project>;
@@ -13,17 +14,26 @@ export interface ProjectRepository {
 export function createProjectRepository(
   db: SupabaseClient<Database>,
 ): ProjectRepository {
-  return {
-    async listActive() {
-      const { data, error } = await db
-        .from('projects')
-        .select('*')
-        .is('deleted_at', null)
-        .order('created_at', { ascending: true });
+  // Every project that is not deleted, optionally narrowed to one status
+  async function list(status?: ProjectStatus): Promise<Project[]> {
+    let query = db
+      .from('projects')
+      .select('*')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true });
 
-      if (error) throw error;
-      return data;
-    },
+    if (status) query = query.eq('status', status);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data;
+  }
+
+  return {
+    list,
+
+    // Only projects being worked on: paused and archived ones are left out
+    listActive: () => list('active'),
 
     async findById(id) {
       const { data, error } = await db
