@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'TASK_NOT_FOUND'
   | 'PROJECT_NAME_TAKEN'
   | 'TASK_ALREADY_DONE'
+  | 'INVALID_TIMEZONE'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

@@ -47,7 +47,7 @@ function makeCheckIn(overrides: Partial<CheckIn> = {}): CheckIn {
 
 describe('buildSituationReport', () => {
   it('returns empty summaries when there are no active projects', async () => {
-    const result = await buildSituationReport(fakeRepositories());
+    const result = await buildSituationReport(fakeRepositories(), '2026-07-18');
 
     expect(result.project_summaries).toEqual([]);
     expect(result.tasks_today).toEqual([]);
@@ -67,7 +67,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.project_summaries).toHaveLength(1);
     expect(result.project_summaries[0].percentage).toBe(50);
@@ -93,7 +93,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.tasks_today).toHaveLength(1);
     expect(result.tasks_today[0].task_title).toBe('Due today');
@@ -122,7 +122,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.tasks_today).toEqual([]);
     expect(result.tasks_overdue).toEqual([]);
@@ -145,7 +145,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.project_summaries).toHaveLength(2);
     expect(

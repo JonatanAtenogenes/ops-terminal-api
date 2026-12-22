@@ -3,10 +3,12 @@ import { createApp } from '../src/app';
 import type { Project } from '../src/types/project';
 import type { Task } from '../src/types/task';
 import { fakeRepositories } from './fakes';
+import { todayIn } from '../src/lib/dates';
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
 const TASK_ID = '33333333-3333-4333-8333-333333333333';
 const MISSING_ID = '22222222-2222-4222-8222-222222222222';
+const TZ = { 'X-Timezone': 'America/Mexico_City' };
 
 function makeProject(overrides: Partial<Project> = {}): Project {
   return {
@@ -40,7 +42,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 function jsonRequest(method: string, body: unknown): RequestInit {
   return {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...TZ },
     body: JSON.stringify(body),
   };
 }
@@ -133,6 +135,7 @@ describe('POST /tasks/:id/complete', () => {
 
     const res = await app.request(`/tasks/${TASK_ID}/complete`, {
       method: 'POST',
+      headers: TZ,
     });
     const body = await res.json();
 
@@ -151,8 +154,14 @@ describe('POST /tasks/:id/complete', () => {
     });
     const app = createApp(repos);
 
-    await app.request(`/tasks/${TASK_ID}/complete`, { method: 'POST' });
-    await app.request(`/tasks/${otherTaskId}/complete`, { method: 'POST' });
+    await app.request(`/tasks/${TASK_ID}/complete`, {
+      method: 'POST',
+      headers: TZ,
+    });
+    await app.request(`/tasks/${otherTaskId}/complete`, {
+      method: 'POST',
+      headers: TZ,
+    });
 
     expect(await repos.checkIns.listByProject(PROJECT_ID)).toHaveLength(1);
   });
@@ -172,6 +181,7 @@ describe('POST /tasks/:id/complete', () => {
 
     const res = await app.request(`/tasks/${TASK_ID}/complete`, {
       method: 'POST',
+      headers: TZ,
     });
 
     expect(res.status).toBe(409);
@@ -183,6 +193,7 @@ describe('POST /tasks/:id/complete', () => {
 
     const res = await app.request(`/tasks/${MISSING_ID}/complete`, {
       method: 'POST',
+      headers: TZ,
     });
 
     expect(res.status).toBe(404);
@@ -252,5 +263,53 @@ describe('POST /projects/:id/check-ins', () => {
 
     expect(res.status).toBe(404);
     expect((await res.json()).error.code).toBe('PROJECT_NOT_FOUND');
+  });
+});
+
+describe('X-Timezone on routes that need "today"', () => {
+  it('answers 400 INVALID_TIMEZONE when the header is missing', async () => {
+    const app = createApp(
+      fakeRepositories({ projects: [makeProject()], tasks: [makeTask()] }),
+    );
+
+    const res = await app.request(`/tasks/${TASK_ID}/complete`, {
+      method: 'POST',
+    });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('INVALID_TIMEZONE');
+  });
+
+  it('answers 400 INVALID_TIMEZONE for a zone that does not exist', async () => {
+    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+
+    const res = await app.request(`/projects/${PROJECT_ID}/check-ins`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Timezone': 'Mars/Base',
+      },
+      body: '{}',
+    });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('INVALID_TIMEZONE');
+  });
+
+  it('stores the check-in under the local day of the given zone', async () => {
+    const repos = fakeRepositories({ projects: [makeProject()] });
+    const app = createApp(repos);
+
+    const res = await app.request(`/projects/${PROJECT_ID}/check-ins`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Timezone': 'Pacific/Kiritimati',
+      },
+      body: '{}',
+    });
+
+    // UTC+14: the local day can differ from the UTC day, so compare with the zone's own today
+    expect((await res.json()).date).toBe(todayIn('Pacific/Kiritimati'));
   });
 });

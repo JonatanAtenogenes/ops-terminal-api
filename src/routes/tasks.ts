@@ -6,6 +6,8 @@ import { TASK_PRIORITIES } from '../types/app-database';
 import { ApiError } from '../lib/errors';
 import { idParam, onInvalid } from '../lib/validation';
 import { completeTask } from '../services/completeTask';
+import { todayIn } from '../lib/dates';
+import { requireTimeZone, type TimeZoneEnv } from '../lib/timezone';
 
 const createTaskBody = z.object({
   title: z.string().trim().min(1),
@@ -16,11 +18,6 @@ const createTaskBody = z.object({
 const createCheckInBody = z.object({
   note: z.string().trim().min(1).optional(),
 });
-
-// Same day calculation as the web client (UTC); replaced by X-Timezone in fix/timezone-dates
-function todayUtc(): string {
-  return new Date().toISOString().split('T')[0];
-}
 
 export function taskRoutes(repos: Repositories) {
   const routes = new Hono();
@@ -60,6 +57,7 @@ export function taskRoutes(repos: Repositories) {
 
   routes.post(
     '/projects/:id/check-ins',
+    requireTimeZone,
     zValidator('param', idParam, onInvalid),
     zValidator('json', createCheckInBody, onInvalid),
     async (c) => {
@@ -69,7 +67,7 @@ export function taskRoutes(repos: Repositories) {
 
       const checkIn = await repos.checkIns.upsert({
         project_id: id,
-        date: todayUtc(),
+        date: todayIn(c.get('timeZone')),
         note,
       });
       return c.json(checkIn, 201);
@@ -78,11 +76,12 @@ export function taskRoutes(repos: Repositories) {
 
   routes.post(
     '/tasks/:id/complete',
+    requireTimeZone,
     zValidator('param', idParam, onInvalid),
     async (c) => {
       const { id } = c.req.valid('param');
 
-      const result = await completeTask(repos, id, todayUtc());
+      const result = await completeTask(repos, id, todayIn(c.get('timeZone')));
       return c.json(result);
     },
   );

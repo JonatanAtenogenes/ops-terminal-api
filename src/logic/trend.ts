@@ -1,3 +1,4 @@
+import { daysBetween, toLocalDate } from '../lib/dates';
 import type { Task } from '../types/task';
 
 export interface TrendResult {
@@ -6,9 +7,11 @@ export interface TrendResult {
   evaluated_count: number; // done + due_date
 }
 
-export function calculateTrend(task: Task[]): TrendResult {
-  const evaluable = task.filter(
-    (t) =>
+type EvaluableTask = Task & { due_date: string; completed_at: string };
+
+export function calculateTrend(tasks: Task[], timeZone: string): TrendResult {
+  const evaluable = tasks.filter(
+    (t): t is EvaluableTask =>
       t.status === 'done' && t.due_date !== null && t.completed_at !== null,
   );
 
@@ -21,28 +24,26 @@ export function calculateTrend(task: Task[]): TrendResult {
   }
 
   let onTimeCount = 0;
-  const delayInDays: number[] = [];
+  const delays: number[] = [];
 
   for (const task of evaluable) {
-    const due = new Date(task.due_date as string);
-    const completed = new Date(task.completed_at as string);
-    const diffMs = completed.getTime() - due.getTime();
-    const diffDays = diffMs / (1000 * 60 * 60 * 24);
+    // Compare calendar days: finishing at any hour of the due date counts as on time
+    const completedOn = toLocalDate(new Date(task.completed_at), timeZone);
+    const delay = daysBetween(task.due_date, completedOn);
 
-    if (diffDays <= 0) {
+    if (delay <= 0) {
       onTimeCount++;
     } else {
-      delayInDays.push(diffDays);
+      delays.push(delay);
     }
   }
 
   const onTimePercentage = Math.round((onTimeCount / evaluable.length) * 100);
   const averageDelayDays =
-    delayInDays.length === 0
+    delays.length === 0
       ? null
-      : Math.round(
-          (delayInDays.reduce((a, b) => a + b, 0) / delayInDays.length) * 10,
-        ) / 10;
+      : Math.round((delays.reduce((a, b) => a + b, 0) / delays.length) * 10) /
+        10;
 
   return {
     on_time_percentage: onTimePercentage,

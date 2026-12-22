@@ -4,12 +4,13 @@ import type { CheckIn } from '../src/types/checkIn';
 import type { Project } from '../src/types/project';
 import type { Task } from '../src/types/task';
 import { fakeRepositories } from './fakes';
+import { todayIn } from '../src/lib/dates';
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
 const MISSING_ID = '22222222-2222-4222-8222-222222222222';
 
-// Same day calculation the logic uses today (UTC); these tests move to X-Timezone in Phase 2
-const today = new Date().toISOString().split('T')[0];
+const TZ = { 'X-Timezone': 'America/Mexico_City' };
+const today = todayIn('America/Mexico_City');
 
 function makeProject(overrides: Partial<Project> = {}): Project {
   return {
@@ -64,7 +65,9 @@ describe('GET /projects/:id/status', () => {
       }),
     );
 
-    const res = await app.request(`/projects/${PROJECT_ID}/status`);
+    const res = await app.request(`/projects/${PROJECT_ID}/status`, {
+      headers: TZ,
+    });
     const body = await res.json();
 
     expect(res.status).toBe(200);
@@ -84,7 +87,9 @@ describe('GET /projects/:id/status', () => {
   it('answers 404 PROJECT_NOT_FOUND for an unknown project', async () => {
     const app = createApp(fakeRepositories());
 
-    const res = await app.request(`/projects/${MISSING_ID}/status`);
+    const res = await app.request(`/projects/${MISSING_ID}/status`, {
+      headers: TZ,
+    });
 
     expect(res.status).toBe(404);
     expect((await res.json()).error.code).toBe('PROJECT_NOT_FOUND');
@@ -95,7 +100,7 @@ describe('GET /report', () => {
   it('returns an empty report when there are no projects', async () => {
     const app = createApp(fakeRepositories());
 
-    const res = await app.request('/report');
+    const res = await app.request('/report', { headers: TZ });
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
@@ -116,7 +121,7 @@ describe('GET /report', () => {
       }),
     );
 
-    const res = await app.request('/report');
+    const res = await app.request('/report', { headers: TZ });
     const body = await res.json();
 
     expect(res.status).toBe(200);
@@ -136,5 +141,16 @@ describe('GET /report', () => {
         days_late: expect.any(Number),
       }),
     ]);
+  });
+});
+
+describe('X-Timezone on report routes', () => {
+  it('answers 400 INVALID_TIMEZONE when the header is missing', async () => {
+    const app = createApp(fakeRepositories());
+
+    const res = await app.request('/report');
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('INVALID_TIMEZONE');
   });
 });
