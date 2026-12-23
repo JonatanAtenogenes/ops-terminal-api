@@ -1,11 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createApp } from '../src/app';
 import { ApiError } from '../src/lib/errors';
-import { fakeRepositories } from './fakes';
+import { fakeRepositories, TEST_API_KEY } from './fakes';
+
+const AUTH = { 'X-API-Key': TEST_API_KEY };
 
 describe('error contract', () => {
   it('answers unknown routes with 404 and ROUTE_NOT_FOUND', async () => {
-    const res = await createApp(fakeRepositories()).request('/nope');
+    const app = createApp(fakeRepositories(), TEST_API_KEY);
+
+    const res = await app.request('/nope', { headers: AUTH });
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
@@ -17,12 +21,12 @@ describe('error contract', () => {
   });
 
   it('turns an ApiError into its status and error body', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createApp(fakeRepositories(), TEST_API_KEY);
     app.get('/fail', () => {
       throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
     });
 
-    const res = await app.request('/fail');
+    const res = await app.request('/fail', { headers: AUTH });
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
@@ -34,12 +38,12 @@ describe('error contract', () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
-    const app = createApp(fakeRepositories());
+    const app = createApp(fakeRepositories(), TEST_API_KEY);
     app.get('/crash', () => {
       throw new Error('connection string leaked');
     });
 
-    const res = await app.request('/crash');
+    const res = await app.request('/crash', { headers: AUTH });
     const body = await res.json();
 
     expect(res.status).toBe(500);

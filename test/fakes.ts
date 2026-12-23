@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createApp } from '../src/app';
 import type { Repositories } from '../src/repositories';
 import type { CheckIn } from '../src/types/checkIn';
 import type { Project } from '../src/types/project';
@@ -149,6 +150,21 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
         checkIns.push(checkIn);
         return checkIn;
       },
+    },
+  };
+}
+
+export const TEST_API_KEY = 'test-api-key-0123456789abcdefghijklmnop';
+
+// App wired with fake repositories whose requests carry the API key, so route tests focus on the route
+export function createTestApp(repos: Repositories) {
+  const app = createApp(repos, TEST_API_KEY);
+
+  return {
+    request(path: string, init: RequestInit = {}) {
+      const headers = new Headers(init.headers);
+      headers.set('X-API-Key', TEST_API_KEY);
+      return app.request(path, { ...init, headers });
     },
   };
 }

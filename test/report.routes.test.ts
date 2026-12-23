@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { createApp } from '../src/app';
 import type { CheckIn } from '../src/types/checkIn';
 import type { Project } from '../src/types/project';
 import type { Task } from '../src/types/task';
-import { fakeRepositories } from './fakes';
+import { createTestApp, fakeRepositories } from './fakes';
 import { todayIn } from '../src/lib/dates';
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
@@ -54,7 +53,7 @@ function makeCheckIn(overrides: Partial<CheckIn> = {}): CheckIn {
 
 describe('GET /projects/:id/status', () => {
   it('returns progress, trend and streaks in snake_case', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({
         projects: [makeProject()],
         tasks: [
@@ -85,7 +84,7 @@ describe('GET /projects/:id/status', () => {
   });
 
   it('answers 404 PROJECT_NOT_FOUND for an unknown project', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(`/projects/${MISSING_ID}/status`, {
       headers: TZ,
@@ -98,7 +97,7 @@ describe('GET /projects/:id/status', () => {
 
 describe('GET /report', () => {
   it('returns an empty report when there are no projects', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request('/report', { headers: TZ });
 
@@ -111,7 +110,7 @@ describe('GET /report', () => {
   });
 
   it('returns summaries and due tasks in snake_case', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({
         projects: [makeProject()],
         tasks: [
@@ -146,7 +145,7 @@ describe('GET /report', () => {
 
 describe('GET /report with paused and archived projects', () => {
   it('leaves paused and archived projects out of the report', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({
         projects: [
           makeProject(),
@@ -175,7 +174,7 @@ describe('GET /report with paused and archived projects', () => {
 
 describe('X-Timezone on report routes', () => {
   it('answers 400 INVALID_TIMEZONE when the header is missing', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request('/report');
 

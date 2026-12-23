@@ -28,7 +28,7 @@ Done when the API does everything the web client does and CI passes. Not deploye
 
 - [x] `fix/timezone-dates`: `X-Timezone`, calendar days in streaks, trend and report
 - [x] `fix/active-status-filter`: `listActive()` filters by `status`
-- [ ] `feature/auth`: `X-API-Key`
+- [x] `feature/auth`: `X-API-Key`
 - [ ] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
 - [ ] `chore/deploy`: Render service, secrets and deploy hook
 - [ ] `chore/fix-night-checkins`: back up `check_ins` and fix stored night check-in dates

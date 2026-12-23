@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createApp } from '../src/app';
 import type { Project } from '../src/types/project';
-import { fakeRepositories } from './fakes';
+import { createTestApp, fakeRepositories } from './fakes';
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
 const MISSING_ID = '22222222-2222-4222-8222-222222222222';
@@ -46,7 +45,7 @@ describe('GET /projects', () => {
   }
 
   it('lists every project that is not deleted, whatever its status', async () => {
-    const app = createApp(repositoriesWithMixedProjects());
+    const app = createTestApp(repositoriesWithMixedProjects());
 
     const res = await app.request('/projects');
     const body = await res.json();
@@ -59,7 +58,7 @@ describe('GET /projects', () => {
   });
 
   it('filters by status when ?status is given', async () => {
-    const app = createApp(repositoriesWithMixedProjects());
+    const app = createTestApp(repositoriesWithMixedProjects());
 
     const res = await app.request('/projects?status=paused');
     const body = await res.json();
@@ -70,7 +69,7 @@ describe('GET /projects', () => {
   });
 
   it('rejects a status filter outside the allowed values', async () => {
-    const app = createApp(repositoriesWithMixedProjects());
+    const app = createTestApp(repositoriesWithMixedProjects());
 
     const res = await app.request('/projects?status=done');
 
@@ -81,7 +80,7 @@ describe('GET /projects', () => {
 
 describe('POST /projects', () => {
   it('creates a project and answers 201', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       '/projects',
@@ -98,7 +97,7 @@ describe('POST /projects', () => {
   });
 
   it('rejects a missing name with VALIDATION_ERROR', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       '/projects',
@@ -110,7 +109,7 @@ describe('POST /projects', () => {
   });
 
   it('rejects a due date that is not YYYY-MM-DD', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       '/projects',
@@ -122,7 +121,7 @@ describe('POST /projects', () => {
   });
 
   it('answers 409 PROJECT_NAME_TAKEN when an active project has the same name', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       '/projects',
@@ -134,7 +133,7 @@ describe('POST /projects', () => {
   });
 
   it('answers 400 when the body is not valid JSON', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request('/projects', {
       method: 'POST',
@@ -149,7 +148,7 @@ describe('POST /projects', () => {
 
 describe('PATCH /projects/:id/status', () => {
   it('changes the status and returns the project', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/status`,
@@ -161,7 +160,7 @@ describe('PATCH /projects/:id/status', () => {
   });
 
   it('rejects a status outside the allowed values', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/status`,
@@ -173,7 +172,7 @@ describe('PATCH /projects/:id/status', () => {
   });
 
   it('answers 404 PROJECT_NOT_FOUND for an unknown id', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       `/projects/${MISSING_ID}/status`,
@@ -185,7 +184,7 @@ describe('PATCH /projects/:id/status', () => {
   });
 
   it('rejects an id that is not a UUID before reaching the database', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       '/projects/abc/status',
@@ -200,7 +199,7 @@ describe('PATCH /projects/:id/status', () => {
 describe('DELETE /projects/:id', () => {
   it('soft deletes the project and answers 204 with no body', async () => {
     const repos = fakeRepositories({ projects: [makeProject()] });
-    const app = createApp(repos);
+    const app = createTestApp(repos);
 
     const res = await app.request(`/projects/${PROJECT_ID}`, {
       method: 'DELETE',
@@ -212,7 +211,7 @@ describe('DELETE /projects/:id', () => {
   });
 
   it('answers 404 when deleting twice', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     await app.request(`/projects/${PROJECT_ID}`, { method: 'DELETE' });
     const res = await app.request(`/projects/${PROJECT_ID}`, {
