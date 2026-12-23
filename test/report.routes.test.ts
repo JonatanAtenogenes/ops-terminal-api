@@ -1,55 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import type { CheckIn } from '../src/types/checkIn';
+import { PROJECT_ID, MISSING_ID, makeProject, makeTask, makeCheckIn } from './builders';
 import type { Project } from '../src/types/project';
-import type { Task } from '../src/types/task';
 import { createTestApp, fakeRepositories } from './fakes';
 import { todayIn } from '../src/lib/dates';
 
-const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
-const MISSING_ID = '22222222-2222-4222-8222-222222222222';
 
 const TZ = { 'X-Timezone': 'America/Mexico_City' };
 const today = todayIn('America/Mexico_City');
 
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    id: PROJECT_ID,
-    name: 'Ops Terminal',
-    description: null,
-    status: 'active',
-    start_date: '2026-07-01',
-    due_date: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
-function makeTask(overrides: Partial<Task> = {}): Task {
-  return {
-    id: '33333333-3333-4333-8333-333333333333',
-    project_id: PROJECT_ID,
-    title: 'Connect Supabase',
-    status: 'todo',
-    priority: 'medium',
-    due_date: null,
-    completed_at: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
-function makeCheckIn(overrides: Partial<CheckIn> = {}): CheckIn {
-  return {
-    id: '55555555-5555-4555-8555-555555555555',
-    project_id: PROJECT_ID,
-    date: today,
-    note: null,
-    created_at: '',
-    ...overrides,
-  };
-}
 
 describe('GET /projects/:id/status', () => {
   it('returns progress, trend and streaks in snake_case', async () => {
@@ -60,7 +20,7 @@ describe('GET /projects/:id/status', () => {
           makeTask({ id: 't1', status: 'done' }),
           makeTask({ id: 't2', status: 'todo' }),
         ],
-        checkIns: [makeCheckIn()],
+        checkIns: [makeCheckIn({ date: today })],
       }),
     );
 
@@ -169,6 +129,39 @@ describe('GET /report with paused and archived projects', () => {
     expect(
       body.project_summaries.map((s: { project: Project }) => s.project.name),
     ).toEqual(['Ops Terminal']);
+  });
+});
+
+describe('GET /projects/overview', () => {
+  it('returns the active projects with their last 7 days in snake_case', async () => {
+    const app = createTestApp(
+      fakeRepositories({
+        projects: [makeProject()],
+        checkIns: [makeCheckIn({ date: today })],
+      }),
+    );
+
+    const res = await app.request('/projects/overview', { headers: TZ });
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body).toHaveLength(1);
+    expect(body[0]).toMatchObject({
+      project: { id: PROJECT_ID },
+      current_streak: 1,
+      last_check_in: today,
+    });
+    expect(body[0].last_7_days).toHaveLength(7);
+    expect(body[0].last_7_days[6]).toBe(true);
+  });
+
+  it('requires X-Timezone', async () => {
+    const app = createTestApp(fakeRepositories());
+
+    const res = await app.request('/projects/overview');
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('INVALID_TIMEZONE');
   });
 });
 

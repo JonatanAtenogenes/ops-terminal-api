@@ -1,42 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import type { Project } from '../src/types/project';
-import type { Task } from '../src/types/task';
+import { PROJECT_ID, MISSING_ID, TASK_ID, makeProject, makeTask } from './builders';
 import { createTestApp, fakeRepositories } from './fakes';
 import { todayIn } from '../src/lib/dates';
 
-const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
-const TASK_ID = '33333333-3333-4333-8333-333333333333';
-const MISSING_ID = '22222222-2222-4222-8222-222222222222';
 const TZ = { 'X-Timezone': 'America/Mexico_City' };
 
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    id: PROJECT_ID,
-    name: 'Ops Terminal',
-    description: null,
-    status: 'active',
-    start_date: '2026-07-01',
-    due_date: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
-function makeTask(overrides: Partial<Task> = {}): Task {
-  return {
-    id: TASK_ID,
-    project_id: PROJECT_ID,
-    title: 'Connect Supabase',
-    status: 'todo',
-    priority: 'medium',
-    due_date: null,
-    completed_at: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
 function jsonRequest(method: string, body: unknown): RequestInit {
   return {

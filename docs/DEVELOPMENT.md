@@ -29,7 +29,7 @@ Done when the API does everything the web client does and CI passes. Not deploye
 - [x] `fix/timezone-dates`: `X-Timezone`, calendar days in streaks, trend and report
 - [x] `fix/active-status-filter`: `listActive()` filters by `status`
 - [x] `feature/auth`: `X-API-Key`
-- [ ] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
+- [x] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
 - [ ] `chore/deploy`: Render service, secrets and deploy hook
 - [ ] `chore/fix-night-checkins`: back up `check_ins` and fix stored night check-in dates
 
@@ -120,7 +120,16 @@ SUPABASE_DB_PASSWORD='value)with$symbols'
 
 ### When the database changes
 
-1. Apply the change in Supabase (SQL editor or migration).
+1. Create a migration and apply it:
+
+   ```bash
+   pnpm exec supabase migration new <name>
+   # write the SQL in the new file under supabase/migrations/
+   pnpm exec supabase db push
+   ```
+
+   Back up the data first (`supabase db dump --remote --data-only -f backups/<date>.sql`) when the migration changes existing rows.
+
 2. Refresh the schema and the types:
 
    ```bash

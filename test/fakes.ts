@@ -54,6 +54,8 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
           status: 'active',
           start_date: new Date().toISOString().slice(0, 10),
           due_date: input.due_date ?? null,
+          next_step: null,
+          next_step_at: null,
           deleted_at: null,
           created_at: new Date().toISOString(),
         };
@@ -66,6 +68,15 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
         if (!project) return null;
 
         project.status = status;
+        return project;
+      },
+
+      async setNextStep(id, nextStep) {
+        const project = activeProject(id);
+        if (!project) return null;
+
+        project.next_step = nextStep;
+        project.next_step_at = nextStep === null ? null : new Date().toISOString();
         return project;
       },
 

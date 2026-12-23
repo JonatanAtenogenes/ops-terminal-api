@@ -17,6 +17,11 @@ const listProjectsQuery = z.object({
   status: z.enum(PROJECT_STATUSES).optional(),
 });
 
+const setNextStepBody = z.object({
+  // null clears the note
+  next_step: z.string().trim().min(1).max(500).nullable(),
+});
+
 const setStatusBody = z.object({
   status: z.enum(PROJECT_STATUSES),
 });
@@ -71,6 +76,21 @@ export function projectRoutes(repos: Repositories) {
       const { status } = c.req.valid('json');
 
       const project = await repos.projects.setStatus(id, status);
+      if (!project) throw projectNotFound();
+
+      return c.json(project);
+    },
+  );
+
+  routes.patch(
+    '/:id/next-step',
+    zValidator('param', idParam, onInvalid),
+    zValidator('json', setNextStepBody, onInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { next_step } = c.req.valid('json');
+
+      const project = await repos.projects.setNextStep(id, next_step);
       if (!project) throw projectNotFound();
 
       return c.json(project);
