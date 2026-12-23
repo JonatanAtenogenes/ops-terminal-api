@@ -9,6 +9,7 @@ export type ErrorCode =
   | 'PROJECT_NAME_TAKEN'
   | 'TASK_ALREADY_DONE'
   | 'INVALID_TIMEZONE'
+  | 'UNAUTHORIZED'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

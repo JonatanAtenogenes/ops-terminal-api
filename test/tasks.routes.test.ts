@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createApp } from '../src/app';
 import type { Project } from '../src/types/project';
 import type { Task } from '../src/types/task';
-import { fakeRepositories } from './fakes';
+import { createTestApp, fakeRepositories } from './fakes';
 import { todayIn } from '../src/lib/dates';
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
@@ -49,7 +48,7 @@ function jsonRequest(method: string, body: unknown): RequestInit {
 
 describe('GET /projects/:id/tasks', () => {
   it('lists the tasks of the project that are not deleted', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({
         projects: [makeProject()],
         tasks: [
@@ -72,7 +71,7 @@ describe('GET /projects/:id/tasks', () => {
   });
 
   it('answers 404 PROJECT_NOT_FOUND for an unknown project', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(`/projects/${MISSING_ID}/tasks`);
 
@@ -83,7 +82,7 @@ describe('GET /projects/:id/tasks', () => {
 
 describe('POST /projects/:id/tasks', () => {
   it('creates a task with medium priority by default', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/tasks`,
@@ -101,7 +100,7 @@ describe('POST /projects/:id/tasks', () => {
   });
 
   it('rejects a priority outside the allowed values', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/tasks`,
@@ -113,7 +112,7 @@ describe('POST /projects/:id/tasks', () => {
   });
 
   it('answers 404 when the project does not exist', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       `/projects/${MISSING_ID}/tasks`,
@@ -131,7 +130,7 @@ describe('POST /tasks/:id/complete', () => {
       projects: [makeProject()],
       tasks: [makeTask()],
     });
-    const app = createApp(repos);
+    const app = createTestApp(repos);
 
     const res = await app.request(`/tasks/${TASK_ID}/complete`, {
       method: 'POST',
@@ -152,7 +151,7 @@ describe('POST /tasks/:id/complete', () => {
       projects: [makeProject()],
       tasks: [makeTask(), makeTask({ id: otherTaskId, title: 'Second task' })],
     });
-    const app = createApp(repos);
+    const app = createTestApp(repos);
 
     await app.request(`/tasks/${TASK_ID}/complete`, {
       method: 'POST',
@@ -167,7 +166,7 @@ describe('POST /tasks/:id/complete', () => {
   });
 
   it('answers 409 TASK_ALREADY_DONE for a task that is already done', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({
         projects: [makeProject()],
         tasks: [
@@ -189,7 +188,7 @@ describe('POST /tasks/:id/complete', () => {
   });
 
   it('answers 404 TASK_NOT_FOUND for an unknown task', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(`/tasks/${MISSING_ID}/complete`, {
       method: 'POST',
@@ -207,7 +206,7 @@ describe('DELETE /tasks/:id', () => {
       projects: [makeProject()],
       tasks: [makeTask()],
     });
-    const app = createApp(repos);
+    const app = createTestApp(repos);
 
     const res = await app.request(`/tasks/${TASK_ID}`, { method: 'DELETE' });
 
@@ -216,7 +215,7 @@ describe('DELETE /tasks/:id', () => {
   });
 
   it('answers 404 for an unknown task', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(`/tasks/${MISSING_ID}`, { method: 'DELETE' });
 
@@ -227,7 +226,7 @@ describe('DELETE /tasks/:id', () => {
 
 describe('POST /projects/:id/check-ins', () => {
   it('logs a check-in with a note', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/check-ins`,
@@ -242,7 +241,7 @@ describe('POST /projects/:id/check-ins', () => {
   });
 
   it('accepts an empty body for a check-in without a note', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(
       `/projects/${PROJECT_ID}/check-ins`,
@@ -254,7 +253,7 @@ describe('POST /projects/:id/check-ins', () => {
   });
 
   it('answers 404 when the project does not exist', async () => {
-    const app = createApp(fakeRepositories());
+    const app = createTestApp(fakeRepositories());
 
     const res = await app.request(
       `/projects/${MISSING_ID}/check-ins`,
@@ -268,7 +267,7 @@ describe('POST /projects/:id/check-ins', () => {
 
 describe('X-Timezone on routes that need "today"', () => {
   it('answers 400 INVALID_TIMEZONE when the header is missing', async () => {
-    const app = createApp(
+    const app = createTestApp(
       fakeRepositories({ projects: [makeProject()], tasks: [makeTask()] }),
     );
 
@@ -281,7 +280,7 @@ describe('X-Timezone on routes that need "today"', () => {
   });
 
   it('answers 400 INVALID_TIMEZONE for a zone that does not exist', async () => {
-    const app = createApp(fakeRepositories({ projects: [makeProject()] }));
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
 
     const res = await app.request(`/projects/${PROJECT_ID}/check-ins`, {
       method: 'POST',
@@ -298,7 +297,7 @@ describe('X-Timezone on routes that need "today"', () => {
 
   it('stores the check-in under the local day of the given zone', async () => {
     const repos = fakeRepositories({ projects: [makeProject()] });
-    const app = createApp(repos);
+    const app = createTestApp(repos);
 
     const res = await app.request(`/projects/${PROJECT_ID}/check-ins`, {
       method: 'POST',
