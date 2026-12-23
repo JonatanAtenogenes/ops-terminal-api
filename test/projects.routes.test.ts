@@ -1,23 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { PROJECT_ID, MISSING_ID, makeProject } from './builders';
 import type { Project } from '../src/types/project';
 import { createTestApp, fakeRepositories } from './fakes';
 
-const PROJECT_ID = '11111111-1111-4111-8111-111111111111';
-const MISSING_ID = '22222222-2222-4222-8222-222222222222';
 
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    id: PROJECT_ID,
-    name: 'Ops Terminal',
-    description: null,
-    status: 'active',
-    start_date: '2026-07-01',
-    due_date: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
 function jsonRequest(method: string, body: unknown): RequestInit {
   return {
@@ -193,6 +179,61 @@ describe('PATCH /projects/:id/status', () => {
 
     expect(res.status).toBe(400);
     expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('PATCH /projects/:id/next-step', () => {
+  it('saves the note with the time it was written', async () => {
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
+
+    const res = await app.request(
+      `/projects/${PROJECT_ID}/next-step`,
+      jsonRequest('PATCH', { next_step: '  Wire the overview screen  ' }),
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.next_step).toBe('Wire the overview screen');
+    expect(body.next_step_at).not.toBeNull();
+  });
+
+  it('clears the note and its timestamp with null', async () => {
+    const app = createTestApp(
+      fakeRepositories({
+        projects: [makeProject({ next_step: 'Old note', next_step_at: '2026-12-01T00:00:00.000Z' })],
+      }),
+    );
+
+    const res = await app.request(
+      `/projects/${PROJECT_ID}/next-step`,
+      jsonRequest('PATCH', { next_step: null }),
+    );
+
+    expect(await res.json()).toMatchObject({ next_step: null, next_step_at: null });
+  });
+
+  it('rejects an empty note; null is the way to clear it', async () => {
+    const app = createTestApp(fakeRepositories({ projects: [makeProject()] }));
+
+    const res = await app.request(
+      `/projects/${PROJECT_ID}/next-step`,
+      jsonRequest('PATCH', { next_step: '   ' }),
+    );
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('answers 404 PROJECT_NOT_FOUND for an unknown project', async () => {
+    const app = createTestApp(fakeRepositories());
+
+    const res = await app.request(
+      `/projects/${MISSING_ID}/next-step`,
+      jsonRequest('PATCH', { next_step: 'Anything' }),
+    );
+
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe('PROJECT_NOT_FOUND');
   });
 });
 

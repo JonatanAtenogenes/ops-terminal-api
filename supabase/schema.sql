@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS "public"."projects" (
     "due_date" "date",
     "deleted_at" timestamp with time zone,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "next_step" "text",
+    "next_step_at" timestamp with time zone,
     CONSTRAINT "projects_status_check" CHECK (("status" = ANY (ARRAY['active'::"text", 'paused'::"text", 'archived'::"text"])))
 );
 

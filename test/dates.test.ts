@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  addDays,
   daysBetween,
   isValidTimeZone,
   todayIn,
@@ -33,6 +34,13 @@ describe('daysBetween', () => {
 
   it('is negative when the second date is earlier', () => {
     expect(daysBetween('2026-07-12', '2026-07-10')).toBe(-2);
+  });
+});
+
+describe('addDays', () => {
+  it('moves forward and backward across month boundaries', () => {
+    expect(addDays('2026-02-28', 1)).toBe('2026-03-01');
+    expect(addDays('2026-12-23', -6)).toBe('2026-12-17');
   });
 });
 

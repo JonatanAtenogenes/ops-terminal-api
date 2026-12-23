@@ -31,7 +31,7 @@ REST API that holds the core logic of [Ops Terminal](https://github.com/JonatanA
 - **Field names are snake_case** everywhere, including computed metrics (`current_streak`), matching the database and the generated types.
 - **Successful responses return the resource directly**, without an envelope.
 - **Dates** are calendar days as `YYYY-MM-DD`; **instants** are ISO 8601 in UTC.
-- **Routes that depend on "today"** (`POST /projects/:id/check-ins`, `POST /tasks/:id/complete`, `GET /projects/:id/status`, `GET /report`) require an `X-Timezone` header with an IANA time zone, such as `America/Mexico_City`.
+- **Routes that depend on "today"** (`POST /projects/:id/check-ins`, `POST /tasks/:id/complete`, `GET /projects/:id/status`, `GET /report`, `GET /projects/overview`) require an `X-Timezone` header with an IANA time zone, such as `America/Mexico_City`.
 - **Every route except `/health` requires an `X-API-Key` header** with the server's `API_KEY`.
 
 | Operation                  | Status | Body                           |
@@ -63,20 +63,22 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 
 Planned for Phase 2: `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
 
-| Method | Path                      | Description                                 | Status    |
-| ------ | ------------------------- | ------------------------------------------- | --------- |
-| GET    | `/health`                 | Service health check                        | Available |
-| GET    | `/projects`               | List projects; `?status=` filters by status | Available |
-| POST   | `/projects`               | Create a project                            | Available |
-| PATCH  | `/projects/:id/status`    | Change project status                       | Available |
-| DELETE | `/projects/:id`           | Soft delete a project                       | Available |
-| GET    | `/projects/:id/tasks`     | List tasks of a project                     | Available |
-| POST   | `/projects/:id/tasks`     | Create a task                               | Available |
-| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in    | Available |
-| DELETE | `/tasks/:id`              | Soft delete a task                          | Available |
-| POST   | `/projects/:id/check-ins` | Log a check-in                              | Available |
-| GET    | `/projects/:id/status`    | Progress, trend and streaks                 | Available |
-| GET    | `/report`                 | Situation report across projects            | Available |
+| Method | Path                      | Description                                               | Status    |
+| ------ | ------------------------- | --------------------------------------------------------- | --------- |
+| GET    | `/health`                 | Service health check                                      | Available |
+| GET    | `/projects`               | List projects; `?status=` filters by status               | Available |
+| POST   | `/projects`               | Create a project                                          | Available |
+| PATCH  | `/projects/:id/status`    | Change project status                                     | Available |
+| DELETE | `/projects/:id`           | Soft delete a project                                     | Available |
+| GET    | `/projects/:id/tasks`     | List tasks of a project                                   | Available |
+| POST   | `/projects/:id/tasks`     | Create a task                                             | Available |
+| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in                  | Available |
+| DELETE | `/tasks/:id`              | Soft delete a task                                        | Available |
+| POST   | `/projects/:id/check-ins` | Log a check-in                                            | Available |
+| GET    | `/projects/:id/status`    | Progress, trend and streaks                               | Available |
+| GET    | `/report`                 | Situation report across projects                          | Available |
+| GET    | `/projects/overview`      | Active projects for the home screen, most forgotten first | Available |
+| PATCH  | `/projects/:id/next-step` | Save or clear "Left off at" (`null` clears it)            | Available |
 
 ## Getting started
 

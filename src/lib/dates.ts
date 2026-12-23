@@ -25,6 +25,11 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b) - Date.parse(a)) / MS_PER_DAY);
 }
 
+// Calendar day that is `amount` days after (or before, if negative) the given day
+export function addDays(day: string, amount: number): string {
+  return new Date(Date.parse(day) + amount * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
 export function isValidTimeZone(timeZone: string): boolean {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone });

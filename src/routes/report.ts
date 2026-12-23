@@ -5,11 +5,18 @@ import { ApiError } from '../lib/errors';
 import { todayIn } from '../lib/dates';
 import { requireTimeZone, type TimeZoneEnv } from '../lib/timezone';
 import { idParam, onInvalid } from '../lib/validation';
+import { buildOverview } from '../logic/overview';
 import { buildProjectStatus } from '../logic/projectStatus';
 import { buildSituationReport } from '../logic/situationReport';
 
 export function reportRoutes(repos: Repositories) {
   const routes = new Hono<TimeZoneEnv>();
+
+  // Home screen data for the Android app, calculated in the client's time zone
+  routes.get('/projects/overview', requireTimeZone, async (c) => {
+    const overview = await buildOverview(repos, todayIn(c.get('timeZone')));
+    return c.json(overview);
+  });
 
   routes.get(
     '/projects/:id/status',

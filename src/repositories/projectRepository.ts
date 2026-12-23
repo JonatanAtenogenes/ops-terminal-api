@@ -8,6 +8,7 @@ export interface ProjectRepository {
   findById(id: string): Promise<Project | null>;
   create(project: NewProject): Promise<Project>;
   setStatus(id: string, status: ProjectStatus): Promise<Project | null>;
+  setNextStep(id: string, nextStep: string | null): Promise<Project | null>;
   softDelete(id: string): Promise<boolean>;
 }
 
@@ -64,6 +65,23 @@ export function createProjectRepository(
       const { data, error } = await db
         .from('projects')
         .update({ status })
+        .eq('id', id)
+        .is('deleted_at', null)
+        .select()
+        .maybeSingle();
+
+      if (error) throw error;
+      return data;
+    },
+
+    // Saves "Left off at"; clearing the note also clears its timestamp
+    async setNextStep(id, nextStep) {
+      const { data, error } = await db
+        .from('projects')
+        .update({
+          next_step: nextStep,
+          next_step_at: nextStep === null ? null : new Date().toISOString(),
+        })
         .eq('id', id)
         .is('deleted_at', null)
         .select()
