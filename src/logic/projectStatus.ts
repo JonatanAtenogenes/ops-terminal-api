@@ -18,13 +18,17 @@ export interface ProjectStatusData {
 export async function buildProjectStatus(
   repos: Repositories,
   project: Project,
-  today: Date = new Date(),
+  today: string,
+  timeZone: string,
 ): Promise<ProjectStatusData> {
   const tasks = await repos.tasks.listByProject(project.id);
   const checkIns = await repos.checkIns.listByProject(project.id);
 
   const { completed, pending, percentage } = calculateProgress(tasks);
-  const { on_time_percentage, average_delay_days } = calculateTrend(tasks);
+  const { on_time_percentage, average_delay_days } = calculateTrend(
+    tasks,
+    timeZone,
+  );
   const { current, longest } = calculateStreaks(
     checkIns.map((c) => c.date),
     today,

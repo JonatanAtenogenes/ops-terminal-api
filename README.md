@@ -31,6 +31,8 @@ REST API that holds the core logic of [Ops Terminal](https://github.com/JonatanA
 - **Field names are snake_case** everywhere, including computed metrics (`current_streak`), matching the database and the generated types.
 - **Successful responses return the resource directly**, without an envelope.
 - **Dates** are calendar days as `YYYY-MM-DD`; **instants** are ISO 8601 in UTC.
+- **Routes that depend on "today"** (`POST /projects/:id/check-ins`, `POST /tasks/:id/complete`, `GET /projects/:id/status`, `GET /report`, `GET /projects/overview`) require an `X-Timezone` header with an IANA time zone, such as `America/Mexico_City`.
+- **Every route except `/health` requires an `X-API-Key` header** with the server's `API_KEY`.
 
 | Operation                  | Status | Body                           |
 | -------------------------- | ------ | ------------------------------ |
@@ -48,31 +50,33 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 { "error": { "code": "PROJECT_NOT_FOUND", "message": "Project not found." } }
 ```
 
-| Status | Code                                  | When                                               |
-| ------ | ------------------------------------- | -------------------------------------------------- |
-| `400`  | `VALIDATION_ERROR`                    | The body, params or query fail validation          |
-| `404`  | `ROUTE_NOT_FOUND`                     | The route does not exist                           |
-| `404`  | `PROJECT_NOT_FOUND`, `TASK_NOT_FOUND` | The id does not exist or was deleted               |
-| `409`  | `PROJECT_NAME_TAKEN`                  | Another active project has the same name           |
-| `409`  | `TASK_ALREADY_DONE`                   | Completing a task that is already done             |
-| `500`  | `INTERNAL_ERROR`                      | Unexpected failure; details stay in the server log |
+| Status | Code                                  | When                                                                          |
+| ------ | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `400`  | `VALIDATION_ERROR`                    | The body, params or query fail validation                                     |
+| `400`  | `INVALID_TIMEZONE`                    | `X-Timezone` is missing or not an IANA time zone, on routes that need "today" |
+| `401`  | `UNAUTHORIZED`                        | `X-API-Key` is missing or wrong                                               |
+| `404`  | `ROUTE_NOT_FOUND`                     | The route does not exist                                                      |
+| `404`  | `PROJECT_NOT_FOUND`, `TASK_NOT_FOUND` | The id does not exist or was deleted                                          |
+| `409`  | `PROJECT_NAME_TAKEN`                  | Another active project has the same name                                      |
+| `409`  | `TASK_ALREADY_DONE`                   | Completing a task that is already done                                        |
+| `500`  | `INTERNAL_ERROR`                      | Unexpected failure; details stay in the server log                            |
 
-Planned for Phase 2: `400 INVALID_TIMEZONE` for a bad `X-Timezone` header and `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
-
-| Method | Path                      | Description                              | Status    |
-| ------ | ------------------------- | ---------------------------------------- | --------- |
-| GET    | `/health`                 | Service health check                     | Available |
-| GET    | `/projects`               | List active projects                     | Available |
-| POST   | `/projects`               | Create a project                         | Available |
-| PATCH  | `/projects/:id/status`    | Change project status                    | Available |
-| DELETE | `/projects/:id`           | Soft delete a project                    | Available |
-| GET    | `/projects/:id/tasks`     | List tasks of a project                  | Available |
-| POST   | `/projects/:id/tasks`     | Create a task                            | Available |
-| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in | Available |
-| DELETE | `/tasks/:id`              | Soft delete a task                       | Available |
-| POST   | `/projects/:id/check-ins` | Log a check-in                           | Available |
-| GET    | `/projects/:id/status`    | Progress, trend and streaks              | Available |
-| GET    | `/report`                 | Situation report across projects         | Available |
+| Method | Path                      | Description                                               | Status    |
+| ------ | ------------------------- | --------------------------------------------------------- | --------- |
+| GET    | `/health`                 | Service health check                                      | Available |
+| GET    | `/projects`               | List projects; `?status=` filters by status               | Available |
+| POST   | `/projects`               | Create a project                                          | Available |
+| PATCH  | `/projects/:id/status`    | Change project status                                     | Available |
+| DELETE | `/projects/:id`           | Soft delete a project                                     | Available |
+| GET    | `/projects/:id/tasks`     | List tasks of a project                                   | Available |
+| POST   | `/projects/:id/tasks`     | Create a task                                             | Available |
+| POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in                  | Available |
+| DELETE | `/tasks/:id`              | Soft delete a task                                        | Available |
+| POST   | `/projects/:id/check-ins` | Log a check-in                                            | Available |
+| GET    | `/projects/:id/status`    | Progress, trend and streaks                               | Available |
+| GET    | `/report`                 | Situation report across projects                          | Available |
+| GET    | `/projects/overview`      | Active projects for the home screen, most forgotten first | Available |
+| PATCH  | `/projects/:id/next-step` | Save or clear "Left off at" (`null` clears it)            | Available |
 
 ## Getting started
 
@@ -86,11 +90,12 @@ pnpm dev
 
 ### Environment variables
 
-| Variable              | Description                                         |
-| --------------------- | --------------------------------------------------- |
-| `PORT`                | Server port (default `3000`)                        |
-| `SUPABASE_URL`        | Supabase project URL                                |
-| `SUPABASE_SECRET_KEY` | Server-only secret key; never expose it to a client |
+| Variable              | Description                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `PORT`                | Server port (default `3000`)                                                        |
+| `SUPABASE_URL`        | Supabase project URL                                                                |
+| `SUPABASE_SECRET_KEY` | Server-only secret key; never expose it to a client                                 |
+| `API_KEY`             | Secret clients send in `X-API-Key`; at least 32 characters (`openssl rand -hex 32`) |
 
 ### Scripts
 

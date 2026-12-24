@@ -31,14 +31,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"description": string | null,"due_date": string | null,"id": string,"name": string,"start_date": string | null,"status": string
+                    "created_at": string,"deleted_at": string | null,"description": string | null,"due_date": string | null,"id": string,"name": string,"next_step": string | null,"next_step_at": string | null,"start_date": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"id"?: string,"name": string,"start_date"?: string | null,"status"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"id"?: string,"name": string,"next_step"?: string | null,"next_step_at"?: string | null,"start_date"?: string | null,"status"?: string
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"id"?: string,"name"?: string,"start_date"?: string | null,"status"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"id"?: string,"name"?: string,"next_step"?: string | null,"next_step_at"?: string | null,"start_date"?: string | null,"status"?: string
                   }
                   Relationships: [
                     

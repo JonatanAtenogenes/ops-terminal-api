@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createApp } from '../src/app';
 import type { Repositories } from '../src/repositories';
 import type { CheckIn } from '../src/types/checkIn';
 import type { Project } from '../src/types/project';
@@ -23,7 +24,15 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
 
   return {
     projects: {
-      listActive: async () => projects.filter((p) => p.deleted_at === null),
+      list: async (status) =>
+        projects.filter(
+          (p) =>
+            p.deleted_at === null &&
+            (status === undefined || p.status === status),
+        ),
+
+      listActive: async () =>
+        projects.filter((p) => p.deleted_at === null && p.status === 'active'),
 
       findById: async (id) => activeProject(id) ?? null,
 
@@ -45,6 +54,8 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
           status: 'active',
           start_date: new Date().toISOString().slice(0, 10),
           due_date: input.due_date ?? null,
+          next_step: null,
+          next_step_at: null,
           deleted_at: null,
           created_at: new Date().toISOString(),
         };
@@ -57,6 +68,15 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
         if (!project) return null;
 
         project.status = status;
+        return project;
+      },
+
+      async setNextStep(id, nextStep) {
+        const project = activeProject(id);
+        if (!project) return null;
+
+        project.next_step = nextStep;
+        project.next_step_at = nextStep === null ? null : new Date().toISOString();
         return project;
       },
 
@@ -141,6 +161,21 @@ export function fakeRepositories(data: FakeData = {}): Repositories {
         checkIns.push(checkIn);
         return checkIn;
       },
+    },
+  };
+}
+
+export const TEST_API_KEY = 'test-api-key-0123456789abcdefghijklmnop';
+
+// App wired with fake repositories whose requests carry the API key, so route tests focus on the route
+export function createTestApp(repos: Repositories) {
+  const app = createApp(repos, TEST_API_KEY);
+
+  return {
+    request(path: string, init: RequestInit = {}) {
+      const headers = new Headers(init.headers);
+      headers.set('X-API-Key', TEST_API_KEY);
+      return app.request(path, { ...init, headers });
     },
   };
 }

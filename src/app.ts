@@ -2,12 +2,13 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { logger } from 'hono/logger';
 import type { Repositories } from './repositories';
+import { requireApiKey } from './lib/auth';
 import { ApiError, errorBody } from './lib/errors';
 import { projectRoutes } from './routes/projects';
 import { taskRoutes } from './routes/tasks';
 import { reportRoutes } from './routes/report';
 
-export function createApp(repos: Repositories) {
+export function createApp(repos: Repositories, apiKey: string) {
   const app = new Hono();
 
   // Logs method, path, status and duration for every request
@@ -15,6 +16,10 @@ export function createApp(repos: Repositories) {
 
   // Lightweight endpoint to verify the service is up (used by Render health checks)
   app.get('/health', (c) => c.json({ status: 'ok' }));
+
+  // Registered after /health on purpose: Hono runs handlers in order, so /health answers before
+  // this check and stays public, while every other route (and unknown ones) needs the key
+  app.use('*', requireApiKey(apiKey));
 
   app.route('/projects', projectRoutes(repos));
   app.route('/', taskRoutes(repos));

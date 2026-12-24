@@ -1,53 +1,14 @@
 import { describe, it, expect } from 'vitest';
+import { makeProject, makeTask, makeCheckIn } from './builders';
 import { buildSituationReport } from '../src/logic/situationReport';
-import type { CheckIn } from '../src/types/checkIn';
-import type { Project } from '../src/types/project';
-import type { Task } from '../src/types/task';
 import { fakeRepositories } from './fakes';
 
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    id: 'project-1',
-    name: 'Ops Terminal',
-    description: null,
-    status: 'active',
-    start_date: '2026-07-01',
-    due_date: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
-function makeTask(overrides: Partial<Task> = {}): Task {
-  return {
-    id: 'task-1',
-    project_id: 'project-1',
-    title: 'Sample task',
-    status: 'todo',
-    priority: 'medium',
-    due_date: null,
-    completed_at: null,
-    deleted_at: null,
-    created_at: '2026-07-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
-function makeCheckIn(overrides: Partial<CheckIn> = {}): CheckIn {
-  return {
-    id: 'check-in-1',
-    project_id: 'project-1',
-    date: '2026-07-18',
-    note: null,
-    created_at: '',
-    ...overrides,
-  };
-}
 
 describe('buildSituationReport', () => {
   it('returns empty summaries when there are no active projects', async () => {
-    const result = await buildSituationReport(fakeRepositories());
+    const result = await buildSituationReport(fakeRepositories(), '2026-07-18');
 
     expect(result.project_summaries).toEqual([]);
     expect(result.tasks_today).toEqual([]);
@@ -67,7 +28,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.project_summaries).toHaveLength(1);
     expect(result.project_summaries[0].percentage).toBe(50);
@@ -93,7 +54,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.tasks_today).toHaveLength(1);
     expect(result.tasks_today[0].task_title).toBe('Due today');
@@ -122,7 +83,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.tasks_today).toEqual([]);
     expect(result.tasks_overdue).toEqual([]);
@@ -145,7 +106,7 @@ describe('buildSituationReport', () => {
       ],
     });
 
-    const result = await buildSituationReport(repos, new Date('2026-07-18'));
+    const result = await buildSituationReport(repos, '2026-07-18');
 
     expect(result.project_summaries).toHaveLength(2);
     expect(
