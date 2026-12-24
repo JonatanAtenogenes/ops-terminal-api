@@ -31,14 +31,14 @@ Done when the API does everything the web client does and CI passes. Not deploye
 - [x] `feature/auth`: `X-API-Key`
 - [x] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
 - [x] `chore/deploy`: Render service, secrets and deploy hook
-- [ ] `chore/fix-night-checkins`: back up `check_ins` and fix stored night check-in dates
+- [x] `chore/fix-night-checkins`: back up `check_ins` and fix stored night check-in dates
 
 Done when the API is deployed, protected and calculates days in the client's time zone.
 
 ### Later phases
 
 - **Phase 3:** Android app v1
-- **Phase 4:** the web client uses the API; RLS is closed for the anon key
+- **Phase 4:** the web client uses the API; RLS is closed for the anon key. The web client still writes check-in dates in UTC; the switch fixes this. If the web was used at night before it, preview with the query in `supabase/migrations/*_fix_night_check_ins.sql` and run the same update again
 - **Phase 5:** GitHub integration
 - **Phase 6:** whatever two weeks of real use show is missing
 
