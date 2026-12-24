@@ -4,6 +4,8 @@
 
 REST API that holds the core logic of [Ops Terminal](https://github.com/JonatanAtenogenes/ops-terminal), a single-user project tracker with a retro CRT terminal interface. The API owns projects, tasks, check-ins and every derived metric (progress, on-time trend, streaks, situation report), so each client only renders data.
 
+Production: `https://ops-terminal-api.onrender.com` (every route except `/health` requires `X-API-Key`).
+
 ## Clients
 
 | Client                       | Status                       |
