@@ -61,8 +61,6 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 | `409`  | `TASK_ALREADY_DONE`                   | Completing a task that is already done                                        |
 | `500`  | `INTERNAL_ERROR`                      | Unexpected failure; details stay in the server log                            |
 
-Planned for Phase 2: `401 UNAUTHORIZED` for a missing or wrong `X-API-Key`.
-
 | Method | Path                      | Description                                               | Status    |
 | ------ | ------------------------- | --------------------------------------------------------- | --------- |
 | GET    | `/health`                 | Service health check                                      | Available |
