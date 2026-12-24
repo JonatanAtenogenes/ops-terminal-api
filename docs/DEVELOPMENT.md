@@ -30,7 +30,7 @@ Done when the API does everything the web client does and CI passes. Not deploye
 - [x] `fix/active-status-filter`: `listActive()` filters by `status`
 - [x] `feature/auth`: `X-API-Key`
 - [x] `feature/next-step-overview`: `next_step` columns and the overview endpoint for Android
-- [ ] `chore/deploy`: Render service, secrets and deploy hook
+- [x] `chore/deploy`: Render service, secrets and deploy hook
 - [ ] `chore/fix-night-checkins`: back up `check_ins` and fix stored night check-in dates
 
 Done when the API is deployed, protected and calculates days in the client's time zone.
@@ -81,19 +81,20 @@ Merge only when the `ci` job passes.
 
    ```bash
    git switch main && git pull
-   git tag v0.1.0 && git push origin v0.1.0
+   git tag -a vX.Y.Z -m "Phase N: <name>" && git push origin vX.Y.Z
    ```
 
-4. Write the Technical Journal entry for the phase.
-5. Check the phase off in this guide.
+4. Phase 2 only: in Render, change **Settings → Branch** from `develop` to `main` (see [Deploy](#deploy)).
+5. Write the Technical Journal entry for the phase.
+6. Check the phase off in this guide.
 
 ## Environment files
 
-| File            | Used by                     | Contents                                        | In git |
-| --------------- | --------------------------- | ----------------------------------------------- | ------ |
-| `.env`          | The API server (`pnpm dev`) | `PORT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`   | No     |
-| `.env.example`  | Reference                   | Variable names without values                   | Yes    |
-| `.env.supabase` | The Supabase CLI            | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | No     |
+| File            | Used by                     | Contents                                                 | In git |
+| --------------- | --------------------------- | -------------------------------------------------------- | ------ |
+| `.env`          | The API server (`pnpm dev`) | `PORT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `API_KEY` | No     |
+| `.env.example`  | Reference                   | Variable names without values                            | Yes    |
+| `.env.supabase` | The Supabase CLI            | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`          | No     |
 
 The CLI token lives apart from `.env` because it gives access to the whole Supabase account and the server does not need it.
 
@@ -102,6 +103,56 @@ Values with shell characters such as `)`, `$` or `!` go in single quotes:
 ```
 SUPABASE_DB_PASSWORD='value)with$symbols'
 ```
+
+## Deploy
+
+The API runs on Render as a web service at `https://ops-terminal-api.onrender.com`.
+
+### How a deploy happens
+
+1. A pull request is merged into `main`.
+2. CI runs type checking, tests and build.
+3. If CI passes, the `deploy` job calls the Render deploy hook.
+4. Render builds the branch set in its settings and swaps the new version in once `/health` answers.
+
+Auto-deploy is off in Render, so a commit only reaches production after CI passes.
+
+The deploy hook deploys whatever branch Render has configured, not the commit CI tested. Until Phase 2 closes, that branch is `develop`, because `main` (`v0.1.0`) has no API key check. When Phase 2 closes, switch it to `main`.
+
+### Render settings
+
+| Setting           | Value                                          |
+| ----------------- | ---------------------------------------------- |
+| Branch            | `develop` until Phase 2 closes, then `main`    |
+| Build Command     | `pnpm install --frozen-lockfile && pnpm build` |
+| Start Command     | `pnpm start`                                   |
+| Health Check Path | `/health`                                      |
+| Auto-Deploy       | Off                                            |
+
+Render reads the pnpm version from `packageManager`. Do not add `corepack enable`: it tries to write to a read-only `/usr/bin` and fails the build.
+
+### Secrets
+
+| Where                      | Name                     | Value                                           |
+| -------------------------- | ------------------------ | ----------------------------------------------- |
+| Render → Environment       | `SUPABASE_URL`           | Project URL                                     |
+| Render → Environment       | `SUPABASE_SECRET_KEY`    | Server secret key                               |
+| Render → Environment       | `API_KEY`                | `openssl rand -hex 32`, different from local    |
+| Render → Environment       | `NODE_VERSION`           | `22` (same as CI; `.node-version` also pins it) |
+| GitHub → Secrets → Actions | `RENDER_DEPLOY_HOOK_URL` | Render → Settings → Deploy Hook                 |
+
+`PORT` is not set: Render injects it. The deploy hook URL triggers a deploy by itself, so it is a repository secret, not an environment secret (the `deploy` job declares no environment). If it is missing, the job skips the deploy without failing.
+
+### Checking production
+
+```bash
+read -rs RENDER_KEY   # paste the Render API_KEY; it is not shown or saved in history
+URL=https://ops-terminal-api.onrender.com
+curl -s $URL/health
+curl -s $URL/projects/overview -H "X-API-Key: $RENDER_KEY" -H 'X-Timezone: America/Mexico_City'
+```
+
+On the free plan the service sleeps after a while without traffic, so the first request can take about 50 seconds.
 
 ## Supabase CLI
 
@@ -125,7 +176,7 @@ SUPABASE_DB_PASSWORD='value)with$symbols'
    ```bash
    pnpm exec supabase migration new <name>
    # write the SQL in the new file under supabase/migrations/
-   pnpm exec supabase db push
+   pnpm exec supabase db push --remote
    ```
 
    Back up the data first (`supabase db dump --remote --data-only -f backups/<date>.sql`) when the migration changes existing rows.
