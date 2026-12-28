@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { PROJECT_ID, MISSING_ID, makeProject, makeTask, makeCheckIn } from './builders';
+import {
+  PROJECT_ID,
+  MISSING_ID,
+  makeProject,
+  makeTask,
+  makeCheckIn,
+} from './builders';
 import type { Project } from '../src/types/project';
 import { createTestApp, fakeRepositories } from './fakes';
 import { todayIn } from '../src/lib/dates';
 
-
 const TZ = { 'X-Timezone': 'America/Mexico_City' };
 const today = todayIn('America/Mexico_City');
-
-
-
 
 describe('GET /projects/:id/status', () => {
   it('returns progress, trend and streaks in snake_case', async () => {
@@ -69,7 +71,7 @@ describe('GET /report', () => {
     });
   });
 
-  it('returns summaries and due tasks in snake_case', async () => {
+  it('returns summaries and due tasks in snake_case, with project and task ids', async () => {
     const app = createTestApp(
       fakeRepositories({
         projects: [makeProject()],
@@ -89,13 +91,17 @@ describe('GET /report', () => {
     ]);
     expect(body.tasks_today).toEqual([
       {
+        project_id: PROJECT_ID,
         project_name: 'Ops Terminal',
+        task_id: 't1',
         task_title: 'Due today',
         priority: 'medium',
       },
     ]);
     expect(body.tasks_overdue).toEqual([
       expect.objectContaining({
+        project_id: PROJECT_ID,
+        task_id: 't2',
         task_title: 'Overdue',
         days_late: expect.any(Number),
       }),

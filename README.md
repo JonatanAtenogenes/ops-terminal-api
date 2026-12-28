@@ -76,7 +76,7 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 | DELETE | `/tasks/:id`              | Soft delete a task                                        | Available |
 | POST   | `/projects/:id/check-ins` | Log a check-in                                            | Available |
 | GET    | `/projects/:id/status`    | Progress, trend and streaks                               | Available |
-| GET    | `/report`                 | Situation report across projects                          | Available |
+| GET    | `/report`                 | Situation report; due tasks carry project and task ids    | Available |
 | GET    | `/projects/overview`      | Active projects for the home screen, most forgotten first | Available |
 | PATCH  | `/projects/:id/next-step` | Save or clear "Left off at" (`null` clears it)            | Available |
 

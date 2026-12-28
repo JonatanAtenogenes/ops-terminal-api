@@ -38,7 +38,7 @@ Done when the API is deployed, protected and calculates days in the client's tim
 ### Later phases
 
 - **Phase 3:** Android app v1
-- **Phase 4:** the web client uses the API; RLS is closed for the anon key. The web client still writes check-in dates in UTC; the switch fixes this. If the web was used at night before it, preview with the query in `supabase/migrations/*_fix_night_check_ins.sql` and run the same update again
+- **Phase 4:** the web client uses the API; RLS is closed for the anon key. The web client still writes check-in dates in UTC; the switch fixes this. If the web was used at night before it, preview with the query in `supabase/migrations/*_fix_night_check_ins.sql` and run the same update again. The web parser finds tasks by title and the database allows repeated titles in a project, so the switch should resolve tasks by id or warn when a title is ambiguous
 - **Phase 5:** GitHub integration
 - **Phase 6:** whatever two weeks of real use show is missing
 
