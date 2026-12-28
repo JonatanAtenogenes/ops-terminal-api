@@ -70,7 +70,7 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 | POST   | `/projects`               | Create a project                                          | Available |
 | PATCH  | `/projects/:id/status`    | Change project status                                     | Available |
 | DELETE | `/projects/:id`           | Soft delete a project                                     | Available |
-| GET    | `/projects/:id/tasks`     | List tasks of a project                                   | Available |
+| GET    | `/projects/:id/tasks`     | List tasks: closest due date, then priority; done last    | Available |
 | POST   | `/projects/:id/tasks`     | Create a task                                             | Available |
 | POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in                  | Available |
 | DELETE | `/tasks/:id`              | Soft delete a task                                        | Available |

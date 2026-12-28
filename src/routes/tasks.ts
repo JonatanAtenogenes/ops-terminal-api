@@ -8,6 +8,7 @@ import { idParam, onInvalid } from '../lib/validation';
 import { completeTask } from '../services/completeTask';
 import { todayIn } from '../lib/dates';
 import { requireTimeZone, type TimeZoneEnv } from '../lib/timezone';
+import { compareTasks } from '../logic/taskOrder';
 
 const createTaskBody = z.object({
   title: z.string().trim().min(1),
@@ -36,8 +37,9 @@ export function taskRoutes(repos: Repositories) {
       const { id } = c.req.valid('param');
       await requireProject(id);
 
+      // Work order: closest due date, then priority; done tasks last
       const tasks = await repos.tasks.listByProject(id);
-      return c.json(tasks);
+      return c.json(tasks.sort(compareTasks));
     },
   );
 
