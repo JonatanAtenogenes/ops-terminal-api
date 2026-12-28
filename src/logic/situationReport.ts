@@ -13,7 +13,9 @@ export interface ProjectSummary {
 }
 
 export interface DueTaskSummary {
+  project_id: string; // to open the project from the report
   project_name: string;
+  task_id: string; // to complete the task from the report
   task_title: string;
   priority: Task['priority'];
   days_late?: number; // present only for overdue tasks
@@ -73,7 +75,9 @@ export async function buildSituationReport(
 
   for (const { project, task, daysLate } of dueTasks) {
     const summary = {
+      project_id: project.id,
       project_name: project.name,
+      task_id: task.id,
       task_title: task.title,
       priority: task.priority,
     };
