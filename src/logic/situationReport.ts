@@ -4,6 +4,7 @@ import type { Repositories } from '../repositories';
 import type { Project } from '../types/project';
 import type { Task } from '../types/task';
 import { daysBetween } from '../lib/dates';
+import { compareTasks } from './taskOrder';
 
 export interface ProjectSummary {
   project: Project;
@@ -31,8 +32,7 @@ export async function buildSituationReport(
   const projects = await repos.projects.listActive();
 
   const projectSummaries: ProjectSummary[] = [];
-  const tasksToday: DueTaskSummary[] = [];
-  const tasksOverdue: DueTaskSummary[] = [];
+  const dueTasks: { project: Project; task: Task; daysLate: number }[] = [];
 
   for (const project of projects) {
     const tasks = await repos.tasks.listByProject(project.id);
@@ -46,26 +46,36 @@ export async function buildSituationReport(
 
     projectSummaries.push({ project, percentage, current_streak: current });
 
+    // Pending tasks due today or earlier; later ones are not in the report
     for (const task of tasks) {
-      if (task.status === 'done' || !task.due_date) continue;
-
-      if (task.due_date === today) {
-        tasksToday.push({
-          project_name: project.name,
-          task_title: task.title,
-          priority: task.priority,
-        });
-      } else if (task.due_date < today) {
-        const daysLate = daysBetween(task.due_date, today);
-        tasksOverdue.push({
-          project_name: project.name,
-          task_title: task.title,
-          priority: task.priority,
-          days_late: daysLate,
-        });
+      if (task.status === 'done' || !task.due_date || task.due_date > today) {
+        continue;
       }
+      dueTasks.push({
+        project,
+        task,
+        daysLate: daysBetween(task.due_date, today),
+      });
     }
   }
+
+  // Sorted together, so the order does not depend on the project
+  dueTasks.sort((a, b) => compareTasks(a.task, b.task));
+
+  const tasksToday: DueTaskSummary[] = [];
+  const tasksOverdue: DueTaskSummary[] = [];
+
+  for (const { project, task, daysLate } of dueTasks) {
+    const summary = {
+      project_name: project.name,
+      task_title: task.title,
+      priority: task.priority,
+    };
+
+    if (daysLate === 0) tasksToday.push(summary);
+    else tasksOverdue.push({ ...summary, days_late: daysLate });
+  }
+
   return {
     project_summaries: projectSummaries,
     tasks_today: tasksToday,
