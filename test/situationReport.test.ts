@@ -1,10 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { makeProject, makeTask, makeCheckIn } from './builders';
 import { buildSituationReport } from '../src/logic/situationReport';
 import { fakeRepositories } from './fakes';
-
-
-
 
 describe('buildSituationReport', () => {
   it('returns empty summaries when there are no active projects', async () => {
@@ -115,5 +112,26 @@ describe('buildSituationReport', () => {
     ).toBe(100);
     expect(result.tasks_overdue).toHaveLength(1);
     expect(result.tasks_overdue[0].project_name).toBe('Project B');
+  });
+
+  it('reads tasks and check-ins in one query each, whatever the number of projects', async () => {
+    const repos = fakeRepositories({
+      projects: [
+        makeProject({ id: 'a', name: 'Project A' }),
+        makeProject({ id: 'b', name: 'Project B' }),
+        makeProject({ id: 'c', name: 'Project C' }),
+      ],
+    });
+    const perProjectTasks = vi.spyOn(repos.tasks, 'listByProject');
+    const perProjectCheckIns = vi.spyOn(repos.checkIns, 'listByProject');
+    const batchTasks = vi.spyOn(repos.tasks, 'listByProjects');
+    const batchCheckIns = vi.spyOn(repos.checkIns, 'listByProjects');
+
+    await buildSituationReport(repos, '2026-07-18');
+
+    expect(batchTasks).toHaveBeenCalledTimes(1);
+    expect(batchCheckIns).toHaveBeenCalledTimes(1);
+    expect(perProjectTasks).not.toHaveBeenCalled();
+    expect(perProjectCheckIns).not.toHaveBeenCalled();
   });
 });

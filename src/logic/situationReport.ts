@@ -30,24 +30,30 @@ export async function buildSituationReport(
   today: string,
 ): Promise<SituationReportData> {
   const projects = await repos.projects.listActive();
+  const ids = projects.map((p) => p.id);
+
+  // Two queries for every project at once, instead of two per project
+  const [tasks, checkIns] = await Promise.all([
+    repos.tasks.listByProjects(ids),
+    repos.checkIns.listByProjects(ids),
+  ]);
 
   const projectSummaries: ProjectSummary[] = [];
   const dueTasks: { project: Project; task: Task; daysLate: number }[] = [];
 
   for (const project of projects) {
-    const tasks = await repos.tasks.listByProject(project.id);
-    const checkIns = await repos.checkIns.listByProject(project.id);
+    const projectTasks = tasks.filter((t) => t.project_id === project.id);
+    const days = checkIns
+      .filter((c) => c.project_id === project.id)
+      .map((c) => c.date);
 
-    const { percentage } = calculateProgress(tasks);
-    const { current } = calculateStreaks(
-      checkIns.map((c) => c.date),
-      today,
-    );
+    const { percentage } = calculateProgress(projectTasks);
+    const { current } = calculateStreaks(days, today);
 
     projectSummaries.push({ project, percentage, current_streak: current });
 
     // Pending tasks due today or earlier; later ones are not in the report
-    for (const task of tasks) {
+    for (const task of projectTasks) {
       if (task.status === 'done' || !task.due_date || task.due_date > today) {
         continue;
       }
