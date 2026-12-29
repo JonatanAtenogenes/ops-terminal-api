@@ -4,6 +4,8 @@
 
 REST API that holds the core logic of [Ops Terminal](https://github.com/JonatanAtenogenes/ops-terminal), a single-user project tracker with a retro CRT terminal interface. The API owns projects, tasks, check-ins and every derived metric (progress, on-time trend, streaks, situation report), so each client only renders data.
 
+Production: `https://ops-terminal-api.onrender.com` (every route except `/health` requires `X-API-Key`).
+
 ## Clients
 
 | Client                       | Status                       |
@@ -68,13 +70,13 @@ Every error has the same shape. Clients branch on `code`; `message` is for peopl
 | POST   | `/projects`               | Create a project                                          | Available |
 | PATCH  | `/projects/:id/status`    | Change project status                                     | Available |
 | DELETE | `/projects/:id`           | Soft delete a project                                     | Available |
-| GET    | `/projects/:id/tasks`     | List tasks of a project                                   | Available |
+| GET    | `/projects/:id/tasks`     | List tasks: closest due date, then priority; done last    | Available |
 | POST   | `/projects/:id/tasks`     | Create a task                                             | Available |
 | POST   | `/tasks/:id/complete`     | Complete a task and log today's check-in                  | Available |
 | DELETE | `/tasks/:id`              | Soft delete a task                                        | Available |
 | POST   | `/projects/:id/check-ins` | Log a check-in                                            | Available |
 | GET    | `/projects/:id/status`    | Progress, trend and streaks                               | Available |
-| GET    | `/report`                 | Situation report across projects                          | Available |
+| GET    | `/report`                 | Situation report; due tasks carry project and task ids    | Available |
 | GET    | `/projects/overview`      | Active projects for the home screen, most forgotten first | Available |
 | PATCH  | `/projects/:id/next-step` | Save or clear "Left off at" (`null` clears it)            | Available |
 

@@ -24,7 +24,7 @@ Each item is one branch merged into `develop` through a pull request. When a pha
 
 Done when the API does everything the web client does and CI passes. Not deployed yet.
 
-### Phase 2: Cleanup and deploy → `v1.0.0`
+### Phase 2: Cleanup and deploy → `v1.0.0` (done)
 
 - [x] `fix/timezone-dates`: `X-Timezone`, calendar days in streaks, trend and report
 - [x] `fix/active-status-filter`: `listActive()` filters by `status`
@@ -38,7 +38,7 @@ Done when the API is deployed, protected and calculates days in the client's tim
 ### Later phases
 
 - **Phase 3:** Android app v1
-- **Phase 4:** the web client uses the API; RLS is closed for the anon key. The web client still writes check-in dates in UTC; the switch fixes this. If the web was used at night before it, preview with the query in `supabase/migrations/*_fix_night_check_ins.sql` and run the same update again
+- **Phase 4:** the web client uses the API; RLS is closed for the anon key. The web client still writes check-in dates in UTC; the switch fixes this. If the web was used at night before it, preview with the query in `supabase/migrations/*_fix_night_check_ins.sql` and run the same update again. The web parser finds tasks by title and the database allows repeated titles in a project, so the switch should resolve tasks by id or warn when a title is ambiguous
 - **Phase 5:** GitHub integration
 - **Phase 6:** whatever two weeks of real use show is missing
 
@@ -84,7 +84,7 @@ Merge only when the `ci` job passes.
    git tag -a vX.Y.Z -m "Phase N: <name>" && git push origin vX.Y.Z
    ```
 
-4. Phase 2 only: in Render, change **Settings → Branch** from `develop` to `main` (see [Deploy](#deploy)).
+4. Check in GitHub Actions that the `deploy` job ran, and in Render that the new version is live. Render must be deploying `main` (see [Deploy](#deploy)).
 5. Write the Technical Journal entry for the phase.
 6. Check the phase off in this guide.
 
@@ -117,13 +117,13 @@ The API runs on Render as a web service at `https://ops-terminal-api.onrender.co
 
 Auto-deploy is off in Render, so a commit only reaches production after CI passes.
 
-The deploy hook deploys whatever branch Render has configured, not the commit CI tested. Until Phase 2 closes, that branch is `develop`, because `main` (`v0.1.0`) has no API key check. When Phase 2 closes, switch it to `main`.
+The deploy hook deploys whatever branch Render has configured, not the commit CI tested, so that branch must stay `main`. Before `v1.0.0` it was `develop`, because `main` (`v0.1.0`) had no API key check.
 
 ### Render settings
 
 | Setting           | Value                                          |
 | ----------------- | ---------------------------------------------- |
-| Branch            | `develop` until Phase 2 closes, then `main`    |
+| Branch            | `main`                                         |
 | Build Command     | `pnpm install --frozen-lockfile && pnpm build` |
 | Start Command     | `pnpm start`                                   |
 | Health Check Path | `/health`                                      |
